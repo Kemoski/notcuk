@@ -8,6 +8,7 @@ import { PostItCard } from '@/core/components/PostItCard';
 import { colors, shadows } from '@/core/theme/colors';
 import { fonts } from '@/core/theme/typography';
 import { useClock } from '@/core/time/ClockContext';
+import { useToday } from '@/core/time/dayStore';
 import {
   combineDayAndTime,
   formatDayTitle,
@@ -38,7 +39,7 @@ interface TaskEditorScreenProps {
 
 export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) {
   const clock = useClock();
-  const today = toDayKey(clock.now());
+  const today = useToday();
   const selectDay = useTodayStore((s) => s.selectDay);
   const isNew = taskId === 'new';
 

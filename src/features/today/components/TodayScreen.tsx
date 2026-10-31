@@ -1,43 +1,44 @@
 import { router } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { PaperBackground } from '@/core/components/PaperBackground';
 import { PostItCard } from '@/core/components/PostItCard';
-import { Snackbar } from '@/core/components/Snackbar';
 import type { Task } from '@/core/db/schema';
 import { colors, shadows } from '@/core/theme/colors';
 import { fonts } from '@/core/theme/typography';
-import { useClock } from '@/core/time/ClockContext';
-import { formatDayLong, formatDayTitle, isPastDay, toDayKey } from '@/core/time/day';
+import { formatDayLong, formatDayTitle, isPastDay } from '@/core/time/day';
+import { useToday } from '@/core/time/dayStore';
 import { tr } from '@/i18n/tr';
 import { taskRepository } from '../data/repository';
+import { useCarriedSources } from '../data/useCarriedSources';
 import { useDayTasks } from '../data/useDayTasks';
 import { splitForDisplay } from '../domain/task';
 import { useTodayStore } from '../store';
+import { useTaskActions } from '../useTaskActions';
 import { DateStrip } from './DateStrip';
 import { TaskRow } from './TaskRow';
 
 export function TodayScreen() {
-  const clock = useClock();
-  const today = toDayKey(clock.now());
+  const today = useToday();
   const selectedDay = useTodayStore((s) => s.selectedDay) ?? today;
   const selectDay = useTodayStore((s) => s.selectDay);
 
   const dayTasks = useDayTasks(selectedDay);
   const { timed, untimed } = useMemo(() => splitForDisplay(dayTasks), [dayTasks]);
-
-  const [deleted, setDeleted] = useState<{ task: Task; key: number } | null>(null);
-  const dismissSnackbar = useCallback(() => setDeleted(null), []);
+  const carriedSources = useCarriedSources();
+  const actions = useTaskActions(today);
 
   const isToday = selectedDay === today;
   const readOnly = isPastDay(selectedDay, today);
+  const doneCount = dayTasks.filter((t) => t.status === 'done').length;
   const title = formatDayTitle(selectedDay, today);
   const subtitle = [
     title === formatDayLong(selectedDay) ? null : formatDayLong(selectedDay),
-    tr.today.taskCount(dayTasks.length),
+    tr.today.taskCount(dayTasks.length, doneCount),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -46,15 +47,15 @@ export function TodayScreen() {
   const openNew = () =>
     router.push({ pathname: '/task/[id]', params: { id: 'new', day: selectedDay } });
 
-  const deleteTask = (task: Task) => {
-    const removed = taskRepository.remove(task.id);
-    if (removed) setDeleted((prev) => ({ task: removed, key: (prev?.key ?? 0) + 1 }));
-  };
-
-  const undoDelete = () => {
-    if (deleted) taskRepository.restore(deleted.task);
-    setDeleted(null);
-  };
+  /** Kartın durumuna ve güne göre hangi eylemlerin açık olduğu. */
+  const rowProps = (task: Task) => ({
+    task,
+    onPress: () => openTask(task),
+    onToggle: readOnly ? undefined : () => actions.toggle(task),
+    onDelete: readOnly ? undefined : () => actions.remove(task),
+    onCarry: task.status === 'missed' ? () => actions.carry(task) : undefined,
+    carried: carriedSources.has(task.id),
+  });
 
   return (
     <View style={styles.screen}>
@@ -76,6 +77,14 @@ export function TodayScreen() {
               <Text style={styles.todayButtonText}>{tr.today.backToToday}</Text>
             </Pressable>
           )}
+          <Pressable
+            onPress={() => router.push('/settings')}
+            style={styles.settingsButton}
+            accessibilityRole="button"
+            accessibilityLabel={tr.today.openSettings}
+          >
+            <SlidersIcon />
+          </Pressable>
         </View>
 
         <DateStrip
@@ -106,12 +115,7 @@ export function TodayScreen() {
               <View>
                 {timed.map((task, i) => (
                   <View key={task.id} style={styles.rowGap}>
-                    <TaskRow
-                      task={task}
-                      position={i + 1}
-                      onPress={() => openTask(task)}
-                      onDelete={readOnly ? undefined : () => deleteTask(task)}
-                    />
+                    <TaskRow {...rowProps(task)} position={i + 1} />
                   </View>
                 ))}
               </View>
@@ -130,10 +134,8 @@ export function TodayScreen() {
             <ScaleDecorator activeScale={1.03}>
               <View style={styles.rowGap}>
                 <TaskRow
-                  task={item}
+                  {...rowProps(item)}
                   position={timed.length + (getIndex() ?? 0) + 1}
-                  onPress={() => openTask(item)}
-                  onDelete={readOnly ? undefined : () => deleteTask(item)}
                   onDrag={readOnly ? undefined : drag}
                   isDragging={isActive}
                 />
@@ -153,17 +155,39 @@ export function TodayScreen() {
           </Pressable>
         )}
 
-        {deleted && (
-          <Snackbar
-            message={tr.today.taskDeleted}
-            actionLabel={tr.common.undo}
-            onAction={undoDelete}
-            onDismiss={dismissSnackbar}
-            showKey={deleted.key}
-          />
-        )}
+        {actions.snackbar}
       </SafeAreaView>
     </View>
+  );
+}
+
+function SlidersIcon() {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24">
+      <Path
+        d="M4 7h16M4 17h16"
+        stroke={colors.ink}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <Circle
+        cx={9}
+        cy={7}
+        r={2.8}
+        fill={colors.postIt.yellow}
+        stroke={colors.ink}
+        strokeWidth={2}
+      />
+      <Circle
+        cx={15}
+        cy={17}
+        r={2.8}
+        fill={colors.postIt.pink}
+        stroke={colors.ink}
+        strokeWidth={2}
+      />
+    </Svg>
   );
 }
 
@@ -185,6 +209,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: 20,
+    backgroundColor: colors.card,
+    boxShadow: shadows.soft,
+  },
+  settingsButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.card,
     boxShadow: shadows.soft,
   },

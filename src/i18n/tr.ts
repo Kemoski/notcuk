@@ -5,6 +5,7 @@ export const tr = {
     cancel: 'Vazgeç',
     undo: 'Geri al',
     delete: 'Sil',
+    back: 'Geri',
   },
   today: {
     title: 'Bugün',
@@ -12,10 +13,24 @@ export const tr = {
     emptyOtherDay: 'Bu gün için görev yok',
     backToToday: 'Bugüne dön',
     addTask: 'Görev ekle',
+    openSettings: 'Ayarlar',
     taskDeleted: 'Görev silindi',
+    taskDone: 'Harika, bir görev bitti',
+    carried: 'Bugüne taşındı',
+    goToToday: 'Bugüne git',
     dateStrip: 'Gün seçimi',
     pastDayNotice: 'Geçmiş gün · yalnızca görüntüleme',
-    taskCount: (n: number) => (n === 0 ? 'Görev yok' : `${n} görev`),
+    taskCount: (total: number, done: number) =>
+      total === 0 ? 'Görev yok' : `${done}/${total} görev tamam`,
+  },
+  task: {
+    status: {
+      pending: 'bekliyor',
+      done: 'yapıldı',
+      missed: 'kaçırıldı',
+    },
+    carry: 'Bugüne taşı',
+    alreadyCarried: 'Bugüne taşındı',
   },
   editor: {
     newTitle: 'Yeni görev',
@@ -38,6 +53,14 @@ export const tr = {
       titleTooLong: 'Görev adı en fazla 80 karakter olabilir',
       invalidTime: 'Saat geçersiz',
     },
+  },
+  settings: {
+    title: 'Ayarlar',
+    dayEnd: 'Gün sonu saati',
+    dayEndHelp:
+      'Bu saatten sonra yapılmayan görevler kırmızıya döner. Gece yarısından sonraki bir saat seçersen, o saate kadar yaptıkların hâlâ önceki güne sayılır.',
+    dayEndDefault: 'varsayılan',
+    currentDay: (label: string) => `Şu an geçerli gün: ${label}`,
   },
   colors: {
     yellow: 'Sarı',

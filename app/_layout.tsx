@@ -9,6 +9,7 @@ import { db } from '@/core/db/client';
 import migrations from '@/core/db/migrations/migrations';
 import { colors } from '@/core/theme/colors';
 import { fontAssets } from '@/core/theme/typography';
+import { DayBoundaryGate } from '@/features/today/DayBoundaryGate';
 import { tr } from '@/i18n/tr';
 
 export default function RootLayout() {
@@ -26,20 +27,23 @@ export default function RootLayout() {
           <Text>{error.message}</Text>
         </View>
       ) : ready ? (
-        <Stack
-          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}
-        >
-          <Stack.Screen name="index" />
-          <Stack.Screen
-            name="task/[id]"
-            options={{
-              presentation: 'formSheet',
-              sheetAllowedDetents: [0.9],
-              sheetGrabberVisible: true,
-              sheetCornerRadius: 28,
-            }}
-          />
-        </Stack>
+        <DayBoundaryGate>
+          <Stack
+            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}
+          >
+            <Stack.Screen name="index" />
+            <Stack.Screen
+              name="task/[id]"
+              options={{
+                presentation: 'formSheet',
+                sheetAllowedDetents: [0.9],
+                sheetGrabberVisible: true,
+                sheetCornerRadius: 28,
+              }}
+            />
+            <Stack.Screen name="settings" />
+          </Stack>
+        </DayBoundaryGate>
       ) : null}
     </GestureHandlerRootView>
   );

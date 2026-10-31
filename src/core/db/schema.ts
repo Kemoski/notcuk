@@ -32,3 +32,19 @@ export const tasks = sqliteTable(
 
 export type Task = typeof tasks.$inferSelect;
 export type NewTask = typeof tasks.$inferInsert;
+
+export const THEMES = ['light', 'dark'] as const;
+export type Theme = (typeof THEMES)[number];
+
+/** Tek satırlık ayarlar tablosu (id her zaman 1). */
+export const settings = sqliteTable('settings', {
+  id: integer('id').primaryKey(),
+  /** HH:mm; bu saatten sonra gün biter. 00:00–05:00 arası önceki güne sayılır. */
+  dayEndTime: text('day_end_time').notNull().default('23:59'),
+  defaultReminderOffset: integer('default_reminder_offset').notNull().default(15),
+  eveningSummaryTime: text('evening_summary_time'),
+  theme: text('theme', { enum: THEMES }).notNull().default('light'),
+  lastRolloverDay: text('last_rollover_day'),
+});
+
+export type Settings = typeof settings.$inferSelect;

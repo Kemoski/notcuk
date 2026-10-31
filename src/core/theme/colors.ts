@@ -8,6 +8,9 @@ export const colors = {
   tape: 'rgba(255, 255, 255, 0.55)',
   done: '#2E9E4F',
   missed: '#E5484D',
+  /** Kaçırılan görevin soluk kırmızı post-it'i ve kıvrık köşesi. */
+  missedPaper: '#FFDCDC',
+  missedFold: '#F3B3B3',
   postIt: {
     yellow: '#FFF3A3',
     pink: '#FFC8DD',

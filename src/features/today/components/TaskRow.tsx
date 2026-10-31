@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { PostItCard } from '@/core/components/PostItCard';
+import { StatusCheckbox } from '@/core/components/StatusCheckbox';
 import type { Task } from '@/core/db/schema';
 import { colors } from '@/core/theme/colors';
 import { tiltFromId } from '@/core/theme/tilt';
@@ -19,15 +20,33 @@ interface TaskRowProps {
   /** Listede gösterilen sıra numarası (1'den başlar). */
   position: number;
   onPress: () => void;
+  /** Tik at / geri al. Verilmezse kutu dokunulamaz. */
+  onToggle?: () => void;
   /** Verilmezse (geçmiş gün) kaydırarak silme kapalıdır. */
   onDelete?: () => void;
   /** Yalnızca saatsiz görevlerde verilir: uzun basınca sürüklemeyi başlatır. */
   onDrag?: () => void;
   isDragging?: boolean;
+  /** Kaçırılan görevde "Bugüne taşı"; zaten taşındıysa yalnızca bilgi gösterilir. */
+  onCarry?: () => void;
+  carried?: boolean;
 }
 
-export function TaskRow({ task, position, onPress, onDelete, onDrag, isDragging }: TaskRowProps) {
+export function TaskRow({
+  task,
+  position,
+  onPress,
+  onToggle,
+  onDelete,
+  onDrag,
+  isDragging,
+  onCarry,
+  carried,
+}: TaskRowProps) {
   const label = `${position}. ${task.title}`;
+  const statusLabel = tr.task.status[task.status];
+  const missed = task.status === 'missed';
+  const done = task.status === 'done';
 
   return (
     <ReanimatedSwipeable
@@ -45,15 +64,24 @@ export function TaskRow({ task, position, onPress, onDelete, onDrag, isDragging 
         delayLongPress={250}
         disabled={isDragging}
         accessibilityRole="button"
-        accessibilityLabel={task.time ? `${label}, ${task.time}` : label}
+        accessibilityLabel={[label, task.time, statusLabel].filter(Boolean).join(', ')}
       >
         <PostItCard
           color={task.color}
+          missed={missed}
           tilt={isDragging ? 0 : tiltFromId(task.id)}
           lifted={isDragging}
         >
           <View style={styles.row}>
-            <Text style={styles.title} numberOfLines={2}>
+            <StatusCheckbox
+              status={task.status}
+              onPress={onToggle}
+              accessibilityLabel={`${task.title}, ${statusLabel}`}
+            />
+            <Text
+              style={[styles.title, done && styles.doneText, missed && styles.missedText]}
+              numberOfLines={2}
+            >
               {label}
             </Text>
             {task.time && (
@@ -63,9 +91,20 @@ export function TaskRow({ task, position, onPress, onDelete, onDrag, isDragging 
             )}
           </View>
           {task.note && (
-            <Text style={styles.note} numberOfLines={1}>
+            <Text style={[styles.note, done && styles.doneText]} numberOfLines={1}>
               {task.note}
             </Text>
+          )}
+          {missed && (onCarry || carried) && (
+            <View style={styles.footer}>
+              {carried ? (
+                <Text style={styles.carriedText}>{tr.task.alreadyCarried}</Text>
+              ) : (
+                <Pressable onPress={onCarry} style={styles.carry} accessibilityRole="button">
+                  <Text style={styles.carryText}>{tr.task.carry} →</Text>
+                </Pressable>
+              )}
+            </View>
           )}
         </PostItCard>
       </Pressable>
@@ -92,6 +131,8 @@ const styles = StyleSheet.create({
   swipe: { paddingHorizontal: 20, overflow: 'visible' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { flex: 1, fontSize: 26, lineHeight: 30, fontFamily: fonts.hand, color: colors.ink },
+  doneText: { opacity: 0.55 },
+  missedText: { textDecorationLine: 'line-through', color: colors.missed },
   timeChip: {
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -101,11 +142,22 @@ const styles = StyleSheet.create({
   timeText: { fontSize: 14, fontFamily: fonts.bodyHeavy, color: colors.ink },
   note: {
     marginTop: 4,
+    marginLeft: 42,
     marginRight: 16,
     fontSize: 14,
     fontFamily: fonts.body,
     color: colors.inkSoft,
   },
+  footer: { flexDirection: 'row', marginTop: 10, marginLeft: 42 },
+  carry: {
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    backgroundColor: colors.ink,
+  },
+  carryText: { fontSize: 14, fontFamily: fonts.bodyHeavy, color: colors.postIt.yellow },
+  carriedText: { fontSize: 13, fontFamily: fonts.bodyBold, color: colors.inkSoft },
   deleteAction: {
     flex: 1,
     marginTop: 8,

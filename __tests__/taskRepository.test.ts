@@ -5,25 +5,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import Database from 'better-sqlite3';
-import { drizzle } from 'drizzle-orm/better-sqlite3';
-import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-
-import * as schema from '@/core/db/schema';
 import { fixedClock } from '@/core/time/clock';
 import { createTaskRepository, type TaskRepository } from '@/features/today/data/taskRepository';
 import type { TaskInput } from '@/features/today/domain/task';
+import { openTestDb, sequentialIds } from './helpers/testDb';
 
-const MIGRATIONS = path.join(__dirname, '..', 'src', 'core', 'db', 'migrations');
 const NOW = new Date(2026, 9, 31, 10, 0);
 
 function openRepo(file = ':memory:') {
-  const sqlite = new Database(file);
-  const db = drizzle(sqlite, { schema });
-  migrate(db, { migrationsFolder: MIGRATIONS });
-  let n = 0;
-  const repo = createTaskRepository(db, { clock: fixedClock(NOW), newId: () => `t${++n}` });
-  return { repo, close: () => sqlite.close() };
+  const { db, close } = openTestDb(file);
+  const repo = createTaskRepository(db, { clock: fixedClock(NOW), newId: sequentialIds() });
+  return { repo, close };
 }
 
 const input = (patch: Partial<TaskInput> = {}): TaskInput => ({

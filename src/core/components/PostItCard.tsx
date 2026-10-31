@@ -15,6 +15,8 @@ interface PostItCardProps {
   lifted?: boolean;
   /** Üstteki bant şeridi. */
   tape?: boolean;
+  /** Kaçırılan görev: kart kendi rengini bırakıp soluk kırmızıya döner. */
+  missed?: boolean;
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
   children: ReactNode;
@@ -26,17 +28,21 @@ export function PostItCard({
   tilt = 0,
   lifted = false,
   tape = true,
+  missed = false,
   style,
   contentStyle,
   children,
 }: PostItCardProps) {
+  const paper = missed ? colors.missedPaper : colors.postIt[color];
+  const fold = missed ? colors.missedFold : colors.postItFold[color];
+
   return (
     <View style={[styles.wrap, { transform: [{ rotate: `${tilt}deg` }] }, style]}>
       <View
         style={[
           styles.note,
           {
-            backgroundColor: colors.postIt[color],
+            backgroundColor: paper,
             boxShadow: lifted ? shadows.lifted : shadows.card,
           },
           contentStyle,
@@ -45,7 +51,7 @@ export function PostItCard({
         {children}
         <Svg width={FOLD} height={FOLD} style={styles.fold} pointerEvents="none">
           <Polygon points={`0,${FOLD} ${FOLD},0 ${FOLD},${FOLD}`} fill={colors.paper} />
-          <Polygon points={`0,${FOLD} ${FOLD},0 0,0`} fill={colors.postItFold[color]} />
+          <Polygon points={`0,${FOLD} ${FOLD},0 0,0`} fill={fold} />
         </Svg>
       </View>
       {tape && (
