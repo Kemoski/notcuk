@@ -21,7 +21,8 @@
       "permissions": [
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.SCHEDULE_EXACT_ALARM",
-        "android.permission.RECEIVE_BOOT_COMPLETED"
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.USE_EXACT_ALARM"
       ]
     },
     "web": {
@@ -31,7 +32,12 @@
       "expo-router",
       "expo-sqlite",
       "expo-font",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "color": "#3B3A36"
+        }
+      ],
       "./plugins/withCmakeVersion",
       "@react-native-community/datetimepicker"
     ],

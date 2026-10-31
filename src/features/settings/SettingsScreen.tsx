@@ -10,6 +10,7 @@ import { formatDayLong } from '@/core/time/day';
 import { useToday } from '@/core/time/dayStore';
 import { DAY_END_OPTIONS, DEFAULT_DAY_END_TIME } from '@/core/time/logicalDay';
 import { tr } from '@/i18n/tr';
+import { NotificationSettings } from './components/NotificationSettings';
 import { useSettingsStore } from './store';
 
 export function SettingsScreen() {
@@ -62,6 +63,8 @@ export function SettingsScreen() {
 
             <Text style={styles.current}>{tr.settings.currentDay(formatDayLong(today))}</Text>
           </PostItCard>
+
+          <NotificationSettings />
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -89,7 +92,7 @@ const styles = StyleSheet.create({
   },
   backText: { fontSize: 30, lineHeight: 34, fontFamily: fonts.bodyHeavy, color: colors.ink },
   title: { fontSize: 46, lineHeight: 52, fontFamily: fonts.hand, color: colors.ink },
-  content: { padding: 20, paddingTop: 16 },
+  content: { padding: 20, paddingTop: 16, paddingBottom: 48, gap: 24 },
   sectionTitle: { fontSize: 30, lineHeight: 34, fontFamily: fonts.hand, color: colors.ink },
   help: {
     marginTop: 6,

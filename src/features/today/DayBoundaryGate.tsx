@@ -7,13 +7,16 @@ import { createDayBoundaryService } from '@/core/time/dayBoundaryService';
 import { useDayStore } from '@/core/time/dayStore';
 import { logicalToday } from '@/core/time/logicalDay';
 import { useSettingsStore } from '@/features/settings/store';
+import { taskCommands } from './taskCommands';
+import { useReminderSetup } from './useReminderSetup';
 
 /** Uygulama açıkken gece yarısı geçerse diye mantıksal günü bu aralıkla yokla. */
 const DAY_CHECK_INTERVAL_MS = 30_000;
 
 /**
  * Gün sonunu işler ve mantıksal "bugün"ü yayınlar: açılışta, ön plana gelişte,
- * gün sonu saati değişince ve açıkken gün değiştiğinde. Hazır olana kadar
+ * gün sonu saati değişince ve açıkken gün değiştiğinde. Her seferinde
+ * bildirimler de veritabanıyla eşitlenir (resyncAll). Hazır olana kadar
  * çocuklarını göstermez, böylece ekranlar hep güncel günü görür.
  */
 export function DayBoundaryGate({ children }: { children: ReactNode }) {
@@ -23,6 +26,8 @@ export function DayBoundaryGate({ children }: { children: ReactNode }) {
   const today = useDayStore((s) => s.today);
   const setToday = useDayStore((s) => s.setToday);
 
+  useReminderSetup();
+
   useEffect(() => {
     hydrate();
   }, [hydrate]);
@@ -30,7 +35,12 @@ export function DayBoundaryGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!dayEndTime) return;
     const service = createDayBoundaryService(db, clock);
-    const run = () => setToday(service.rollover(dayEndTime).today);
+    const run = () => {
+      const { today: newToday, missedIds } = service.rollover(dayEndTime);
+      setToday(newToday);
+      // Kaçırılanların bildirimini iptal et, kalanları veritabanıyla eşitle.
+      taskCommands.resyncReminders(newToday, missedIds).catch(() => undefined);
+    };
 
     run();
     const subscription = AppState.addEventListener('change', (state) => {

@@ -1,11 +1,10 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { PaperBackground } from '@/core/components/PaperBackground';
 import { PostItCard } from '@/core/components/PostItCard';
-import { colors, shadows } from '@/core/theme/colors';
+import { colors } from '@/core/theme/colors';
 import { fonts } from '@/core/theme/typography';
 import { useClock } from '@/core/time/ClockContext';
 import { useToday } from '@/core/time/dayStore';
@@ -18,7 +17,11 @@ import {
   toTimeString,
   type DayKey,
 } from '@/core/time/day';
+import { DEFAULT_REMINDER_OFFSET } from '@/core/notifications/reminder';
+import { getReminderPermissions } from '@/core/notifications/permissions';
+import { useSettingsStore } from '@/features/settings/store';
 import { taskRepository } from '@/features/today/data/repository';
+import { taskCommands } from '@/features/today/taskCommands';
 import {
   TITLE_MAX_LENGTH,
   draftFromTask,
@@ -29,6 +32,8 @@ import {
 import { useTodayStore } from '@/features/today/store';
 import { tr } from '@/i18n/tr';
 import { ColorPicker } from './components/ColorPicker';
+import { Chip, Field, PrimaryButton, Sheet, partStyles } from './components/EditorParts';
+import { ReminderPicker } from './components/ReminderPicker';
 
 interface TaskEditorScreenProps {
   /** 'new' ya da açılacak görevin id'si. */
@@ -43,10 +48,21 @@ export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) 
   const selectDay = useTodayStore((s) => s.selectDay);
   const isNew = taskId === 'new';
 
+  const defaultReminder = useSettingsStore(
+    (s) => s.settings?.defaultReminderOffset ?? DEFAULT_REMINDER_OFFSET,
+  );
+
   const [draft, setDraft] = useState<TaskDraft | null>(() => {
     if (isNew) {
       const day = initialDay && !isPastDay(initialDay, today) ? initialDay : today;
-      return { title: '', note: '', day, time: null, color: 'yellow' };
+      return {
+        title: '',
+        note: '',
+        day,
+        time: null,
+        reminderOffsetMin: defaultReminder,
+        color: 'yellow',
+      };
     }
     const task = taskRepository.getById(taskId);
     return task ? draftFromTask(task) : null;
@@ -84,20 +100,32 @@ export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) 
       mode: 'time',
       is24Hour: true,
       onChange: (event, date) => {
-        if (event.type === 'set' && date) update({ time: toTimeString(date) });
+        if (event.type !== 'set' || !date) return;
+        // Saatsiz göreve ilk kez saat eklenince varsayılan hatırlatma gelir.
+        const firstTime = draft.time === null && draft.reminderOffsetMin === null;
+        update({
+          time: toTimeString(date),
+          reminderOffsetMin: firstTime ? defaultReminder : draft.reminderOffsetMin,
+        });
       },
     });
 
-  const save = () => {
+  const save = async () => {
     const result = validateDraft(draft);
     if (!result.ok) {
       setError(result.error);
       return;
     }
-    if (isNew) taskRepository.create(result.input);
-    else taskRepository.update(taskId, result.input);
+    if (isNew) taskCommands.create(result.input);
+    else taskCommands.update(taskId, result.input);
     selectDay(result.input.day === today ? null : result.input.day);
-    router.back();
+
+    // İlk hatırlatmalı görevde, sistem izninden önce kısa bir açıklama gösterilir.
+    const needsPermission =
+      result.input.reminderOffsetMin !== null &&
+      (await getReminderPermissions().catch(() => null))?.notifications === 'undetermined';
+    if (needsPermission) router.replace('/notification-permission');
+    else router.back();
   };
 
   if (readOnly) {
@@ -164,6 +192,16 @@ export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) 
         <Chip label={draft.time ?? tr.editor.addTime} onPress={pickTime} strong={!!draft.time} />
       </Field>
 
+      {draft.time && (
+        <View style={styles.stacked}>
+          <Text style={partStyles.label}>{tr.editor.reminder}</Text>
+          <ReminderPicker
+            value={draft.reminderOffsetMin}
+            onChange={(reminderOffsetMin) => update({ reminderOffsetMin })}
+          />
+        </View>
+      )}
+
       <Field label={tr.editor.color}>
         <ColorPicker value={draft.color} onChange={(color) => update({ color })} />
       </Field>
@@ -184,58 +222,7 @@ export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) 
   );
 }
 
-function Sheet({ children }: { children: ReactNode }) {
-  return (
-    <View style={styles.sheet}>
-      <PaperBackground />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {children}
-      </ScrollView>
-    </View>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.fieldValue}>{children}</View>
-    </View>
-  );
-}
-
-function Chip({
-  label,
-  onPress,
-  strong,
-}: {
-  label: string;
-  onPress?: () => void;
-  strong?: boolean;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      style={styles.chip}
-      accessibilityRole={onPress ? 'button' : 'text'}
-    >
-      <Text style={[styles.chipText, strong && styles.chipStrong]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-function PrimaryButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={styles.primary} accessibilityRole="button">
-      <Text style={styles.primaryText}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  sheet: { flex: 1, backgroundColor: colors.paper },
-  content: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 40, gap: 18 },
   heading: { fontSize: 38, lineHeight: 42, fontFamily: fonts.hand, color: colors.ink },
   note: { minHeight: 150, paddingBottom: 24 },
   input: { padding: 0 },
@@ -257,33 +244,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyBold,
     color: colors.inkSoft,
   },
-  field: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  fieldValue: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: { fontSize: 15, fontFamily: fonts.bodyHeavy, color: colors.ink },
+  stacked: { gap: 10 },
   chips: { flexDirection: 'row', gap: 8 },
-  chip: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    borderRadius: 22,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-  },
-  chipText: { fontSize: 15, fontFamily: fonts.bodyBold, color: colors.ink },
-  chipStrong: { fontFamily: fonts.bodyHeavy },
   notice: { fontSize: 14, fontFamily: fonts.bodyBold, color: colors.inkSoft },
   error: { fontSize: 15, fontFamily: fonts.bodyHeavy, color: colors.missed },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8 },
   secondary: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 18 },
   secondaryText: { fontSize: 16, fontFamily: fonts.bodyBold, color: colors.inkSoft },
-  primary: {
-    minHeight: 52,
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-    borderRadius: 26,
-    backgroundColor: colors.ink,
-    boxShadow: shadows.card,
-  },
-  primaryText: { fontSize: 16, fontFamily: fonts.bodyHeavy, color: colors.postIt.yellow },
 });

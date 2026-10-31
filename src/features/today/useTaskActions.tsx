@@ -4,7 +4,7 @@ import { Snackbar } from '@/core/components/Snackbar';
 import type { Task } from '@/core/db/schema';
 import type { DayKey } from '@/core/time/day';
 import { tr } from '@/i18n/tr';
-import { taskRepository } from './data/repository';
+import { taskCommands } from './taskCommands';
 import { InvalidTransitionError } from './domain/statusMachine';
 import { useTodayStore } from './store';
 
@@ -36,25 +36,25 @@ export function useTaskActions(today: DayKey) {
   const toggle = (task: Task) =>
     safely(() => {
       if (task.status === 'done') {
-        taskRepository.uncheck(task.id, today);
+        taskCommands.uncheck(task.id, today);
         return;
       }
-      taskRepository.check(task.id, today);
+      taskCommands.check(task.id, today);
       show(tr.today.taskDone, tr.common.undo, () =>
-        safely(() => taskRepository.uncheck(task.id, today)),
+        safely(() => taskCommands.uncheck(task.id, today)),
       );
     });
 
   const remove = (task: Task) => {
-    const removed = taskRepository.remove(task.id);
+    const removed = taskCommands.remove(task.id);
     if (removed) {
-      show(tr.today.taskDeleted, tr.common.undo, () => taskRepository.restore(removed));
+      show(tr.today.taskDeleted, tr.common.undo, () => taskCommands.restore(removed));
     }
   };
 
   const carry = (task: Task) =>
     safely(() => {
-      taskRepository.carryToToday(task.id, today);
+      taskCommands.carry(task.id, today);
       show(tr.today.carried, tr.today.goToToday, () => selectDay(null));
     });
 

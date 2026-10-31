@@ -9,6 +9,8 @@ export interface TaskDraft {
   note: string;
   day: DayKey;
   time: string | null;
+  /** Kaç dk önce hatırlatılsın; null = bildirim yok. Saat yoksa yok sayılır. */
+  reminderOffsetMin: number | null;
   color: TaskColor;
 }
 
@@ -18,6 +20,7 @@ export interface TaskInput {
   note: string | null;
   day: DayKey;
   time: string | null;
+  reminderOffsetMin: number | null;
   color: TaskColor;
 }
 
@@ -39,6 +42,7 @@ export function validateDraft(draft: TaskDraft): DraftResult {
       note: note.length > 0 ? note : null,
       day: draft.day,
       time: draft.time,
+      reminderOffsetMin: draft.time === null ? null : draft.reminderOffsetMin,
       color: draft.color,
     },
   };
@@ -50,6 +54,7 @@ export function draftFromTask(task: Task): TaskDraft {
     note: task.note ?? '',
     day: task.day,
     time: task.time,
+    reminderOffsetMin: task.reminderOffsetMin,
     color: task.color,
   };
 }

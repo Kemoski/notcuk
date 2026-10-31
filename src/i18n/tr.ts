@@ -46,6 +46,9 @@ export const tr = {
     noTime: 'Saat yok',
     addTime: 'Saat ekle',
     removeTime: 'Saati kaldır',
+    reminder: 'Hatırlat',
+    reminderOption: (offset: number | null) =>
+      offset === null ? 'Bildirim yok' : offset === 0 ? 'Tam saatinde' : `${offset} dk önce`,
     color: 'Renk',
     notFound: 'Görev bulunamadı',
     errors: {
@@ -54,6 +57,19 @@ export const tr = {
       invalidTime: 'Saat geçersiz',
     },
   },
+  notifications: {
+    channelName: 'Görev hatırlatıcıları',
+    doneAction: 'Yaptım ✓',
+    snoozeAction: '10 dk ertele',
+    body: (offsetMin: number, time: string) =>
+      offsetMin === 0 ? `Şimdi · ${time}` : `${offsetMin} dk sonra · ${time}`,
+    snoozedBody: (time: string) => `Ertelendi · ${time}`,
+    permissionTitle: 'Zamanında haber verelim mi?',
+    permissionBody:
+      'Saatli görevlerinden önce telefonuna küçük bir hatırlatma düşelim. Bunun için bildirim izni gerekiyor; istediğin zaman ayarlardan kapatabilirsin.',
+    permissionAllow: 'İzin ver',
+    permissionLater: 'Şimdi değil',
+  },
   settings: {
     title: 'Ayarlar',
     dayEnd: 'Gün sonu saati',
@@ -61,6 +77,17 @@ export const tr = {
       'Bu saatten sonra yapılmayan görevler kırmızıya döner. Gece yarısından sonraki bir saat seçersen, o saate kadar yaptıkların hâlâ önceki güne sayılır.',
     dayEndDefault: 'varsayılan',
     currentDay: (label: string) => `Şu an geçerli gün: ${label}`,
+    notifications: 'Bildirimler',
+    notificationsOn: 'Bildirimler açık',
+    notificationsOff: 'Bildirimler kapalı; hatırlatma alamazsın.',
+    notificationsAsk: 'Hatırlatmalar için henüz izin verilmedi.',
+    openSystemSettings: 'Ayarları aç',
+    allow: 'İzin ver',
+    exactOff: 'Kesin zamanlama izni yok; bildirimler birkaç dakika gecikebilir.',
+    batteryTitle: 'Bildirimler gecikiyorsa',
+    batteryHelp:
+      'Xiaomi, Samsung gibi bazı telefonlarda pil tasarrufu bildirimleri geciktirebilir. Notçuk için pil kısıtlamasını kaldır, Xiaomi\'de ayrıca "Otomatik başlatma"yı aç.',
+    batteryButton: 'Pil ayarları',
   },
   colors: {
     yellow: 'Sarı',

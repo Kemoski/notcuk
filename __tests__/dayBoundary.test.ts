@@ -12,6 +12,7 @@ const input = (title: string, day: string): TaskInput => ({
   note: null,
   day,
   time: null,
+  reminderOffsetMin: null,
   color: 'yellow',
 });
 

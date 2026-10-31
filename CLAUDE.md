@@ -70,6 +70,12 @@ Test telefonu Xiaomi: `adb install` `INSTALL_FAILED_USER_RESTRICTED` verirse APK
 `adb push app-debug.apk /sdcard/Download/` ile kopyala, telefondan dosya yöneticisiyle kur.
 Dev client'ı Metro'ya bağlamak: `adb reverse tcp:8081 tcp:8081`, uygulamada `http://127.0.0.1:8081`.
 
+**Metro + Gradle birlikte çalışmaz:** Metro açıkken Gradle `android/` altına binlerce
+dosya yazınca Metro'nun dosya izleyicisi kilitlenir (CPU %100, `/status` yanıt vermez,
+telefonda beyaz ekran). Native derlemeden önce Metro'yu durdur, bitince yeniden başlat.
+Metro'yu yoklamak için PowerShell `Invoke-WebRequest` değil `curl.exe` kullan; o
+yanıtı beklerken takılıyor ve Metro'yu ölü gösteriyor.
+
 ## Fazlar
 
 0 Kurulum · 1 Görev CRUD + SQLite · 2 Durum makinesi + gün sonu · 3 Bildirimler ·

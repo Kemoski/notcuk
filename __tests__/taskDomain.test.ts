@@ -6,6 +6,7 @@ const draft = (patch: Partial<TaskDraft> = {}): TaskDraft => ({
   note: '',
   day: '2026-10-31',
   time: null,
+  reminderOffsetMin: null,
   color: 'yellow',
   ...patch,
 });
@@ -15,8 +16,22 @@ describe('validateDraft', () => {
     const result = validateDraft(draft({ title: '  Fizik ödevi  ', note: '   ' }));
     expect(result).toEqual({
       ok: true,
-      input: { title: 'Fizik ödevi', note: null, day: '2026-10-31', time: null, color: 'yellow' },
+      input: {
+        title: 'Fizik ödevi',
+        note: null,
+        day: '2026-10-31',
+        time: null,
+        reminderOffsetMin: null,
+        color: 'yellow',
+      },
     });
+  });
+
+  it('saatsiz göreve hatırlatma kaydetmez', () => {
+    const result = validateDraft(draft({ time: null, reminderOffsetMin: 15 }));
+    expect(result.ok && result.input.reminderOffsetMin).toBeNull();
+    const timed = validateDraft(draft({ time: '14:30', reminderOffsetMin: 15 }));
+    expect(timed.ok && timed.input.reminderOffsetMin).toBe(15);
   });
 
   it('boş başlığı reddeder', () => {

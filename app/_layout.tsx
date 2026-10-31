@@ -42,6 +42,15 @@ export default function RootLayout() {
               }}
             />
             <Stack.Screen name="settings" />
+            <Stack.Screen
+              name="notification-permission"
+              options={{
+                presentation: 'formSheet',
+                sheetAllowedDetents: [0.6],
+                sheetGrabberVisible: true,
+                sheetCornerRadius: 28,
+              }}
+            />
           </Stack>
         </DayBoundaryGate>
       ) : null}

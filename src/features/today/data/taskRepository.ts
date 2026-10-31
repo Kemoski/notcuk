@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, min } from 'drizzle-orm';
+import { and, eq, gte, isNotNull, min } from 'drizzle-orm';
 
 import { tasks, type Task } from '@/core/db/schema';
 import type { AppDb } from '@/core/db/types';
@@ -46,6 +46,22 @@ export function createTaskRepository(db: AppDb, { clock, newId }: TaskRepository
 
     listByDay(day: DayKey): Task[] {
       return byDayQuery(day).all();
+    },
+
+    /** Bugünden itibaren hatırlatması olan bekleyen görevler (bildirim resync için). */
+    listUpcomingReminders(fromDay: DayKey): Task[] {
+      return db
+        .select()
+        .from(tasks)
+        .where(
+          and(
+            eq(tasks.status, 'pending'),
+            gte(tasks.day, fromDay),
+            isNotNull(tasks.time),
+            isNotNull(tasks.reminderOffsetMin),
+          ),
+        )
+        .all();
     },
 
     create(input: TaskInput): Task {
