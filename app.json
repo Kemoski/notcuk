@@ -32,7 +32,8 @@
       "expo-sqlite",
       "expo-font",
       "expo-notifications",
-      "./plugins/withCmakeVersion"
+      "./plugins/withCmakeVersion",
+      "@react-native-community/datetimepicker"
     ],
     "scheme": "notcuk",
     "backgroundColor": "#FBF7EF",

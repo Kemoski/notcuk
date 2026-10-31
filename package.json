@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/caveat": "^0.4.2",
+    "@expo-google-fonts/nunito": "^0.4.2",
+    "@react-native-community/datetimepicker": "9.2.1",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
     "expo": "~58.0.21",
@@ -31,10 +34,12 @@
   },
   "devDependencies": {
     "@testing-library/react-native": "^14.1.0",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "babel-plugin-inline-import": "^3.0.0",
     "babel-preset-expo": "~58.0.22",
+    "better-sqlite3": "^13.0.3",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
