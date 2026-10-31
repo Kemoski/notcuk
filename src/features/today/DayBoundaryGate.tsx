@@ -22,15 +22,10 @@ const DAY_CHECK_INTERVAL_MS = 30_000;
 export function DayBoundaryGate({ children }: { children: ReactNode }) {
   const clock = useClock();
   const dayEndTime = useSettingsStore((s) => s.settings?.dayEndTime);
-  const hydrate = useSettingsStore((s) => s.hydrate);
   const today = useDayStore((s) => s.today);
   const setToday = useDayStore((s) => s.setToday);
 
   useReminderSetup();
-
-  useEffect(() => {
-    hydrate();
-  }, [hydrate]);
 
   useEffect(() => {
     if (!dayEndTime) return;

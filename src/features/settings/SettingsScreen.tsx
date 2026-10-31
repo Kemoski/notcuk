@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PaperBackground } from '@/core/components/PaperBackground';
 import { PostItCard } from '@/core/components/PostItCard';
-import { colors, shadows } from '@/core/theme/colors';
+import type { Theme } from '@/core/db/schema';
+import { colors } from '@/core/theme/colors';
+import { makeStyles } from '@/core/theme/theme';
 import { fonts } from '@/core/theme/typography';
 import { formatDayLong } from '@/core/time/day';
 import { useToday } from '@/core/time/dayStore';
@@ -13,8 +15,13 @@ import { tr } from '@/i18n/tr';
 import { NotificationSettings } from './components/NotificationSettings';
 import { useSettingsStore } from './store';
 
+const THEME_OPTIONS: Theme[] = ['light', 'dark'];
+
 export function SettingsScreen() {
+  const styles = useStyles();
   const today = useToday();
+  const theme = useSettingsStore((s) => s.settings?.theme ?? 'light');
+  const setTheme = useSettingsStore((s) => s.setTheme);
   const dayEndTime = useSettingsStore((s) => s.settings?.dayEndTime ?? DEFAULT_DAY_END_TIME);
   const setDayEndTime = useSettingsStore((s) => s.setDayEndTime);
 
@@ -64,6 +71,27 @@ export function SettingsScreen() {
             <Text style={styles.current}>{tr.settings.currentDay(formatDayLong(today))}</Text>
           </PostItCard>
 
+          <PostItCard color="pink" tilt={1}>
+            <Text style={styles.sectionTitle}>{tr.settings.theme}</Text>
+            <View style={styles.options} accessibilityRole="radiogroup">
+              {THEME_OPTIONS.map((mode) => {
+                const selected = mode === theme;
+                return (
+                  <Pressable
+                    key={mode}
+                    onPress={() => setTheme(mode)}
+                    style={[styles.option, styles.themeOption, selected && styles.optionSelected]}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                  >
+                    <Text style={styles.optionText}>{tr.settings.themes[mode].title}</Text>
+                    <Text style={styles.optionHint}>{tr.settings.themes[mode].hint}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </PostItCard>
+
           <NotificationSettings />
         </ScrollView>
       </SafeAreaView>
@@ -71,8 +99,8 @@ export function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+const useStyles = makeStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.background },
   safe: { flex: 1 },
   header: {
     flexDirection: 'row',
@@ -87,11 +115,11 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.card,
-    boxShadow: shadows.soft,
+    backgroundColor: t.surface,
+    boxShadow: t.shadows.soft,
   },
-  backText: { fontSize: 30, lineHeight: 34, fontFamily: fonts.bodyHeavy, color: colors.ink },
-  title: { fontSize: 46, lineHeight: 52, fontFamily: fonts.hand, color: colors.ink },
+  backText: { fontSize: 30, lineHeight: 34, fontFamily: fonts.bodyHeavy, color: t.text },
+  title: { fontSize: 46, lineHeight: 52, fontFamily: fonts.hand, color: t.text },
   content: { padding: 20, paddingTop: 16, paddingBottom: 48, gap: 24 },
   sectionTitle: { fontSize: 30, lineHeight: 34, fontFamily: fonts.hand, color: colors.ink },
   help: {
@@ -113,10 +141,11 @@ const styles = StyleSheet.create({
   },
   optionSelected: {
     backgroundColor: colors.postIt.yellow,
-    boxShadow: shadows.card,
+    boxShadow: t.shadows.card,
     transform: [{ rotate: '-3deg' }],
   },
+  themeOption: { minWidth: 120, paddingVertical: 8 },
   optionText: { fontSize: 16, fontFamily: fonts.bodyHeavy, color: colors.ink },
   optionHint: { fontSize: 10, fontFamily: fonts.bodyBold, color: colors.inkSoft },
   current: { marginTop: 16, fontSize: 14, fontFamily: fonts.bodyBold, color: colors.ink },
-});
+}));

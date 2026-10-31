@@ -1,4 +1,5 @@
 import type { Task, TaskColor } from '@/core/db/schema';
+import { isStickerKey, type StickerKey } from '@/core/stickers';
 import { isValidTime, type DayKey } from '@/core/time/day';
 
 export const TITLE_MAX_LENGTH = 80;
@@ -12,6 +13,7 @@ export interface TaskDraft {
   /** Kaç dk önce hatırlatılsın; null = bildirim yok. Saat yoksa yok sayılır. */
   reminderOffsetMin: number | null;
   color: TaskColor;
+  sticker: StickerKey | null;
 }
 
 /** Repository'ye verilen, doğrulanmış girdi. */
@@ -22,6 +24,7 @@ export interface TaskInput {
   time: string | null;
   reminderOffsetMin: number | null;
   color: TaskColor;
+  sticker: StickerKey | null;
 }
 
 export type DraftError = 'titleRequired' | 'titleTooLong' | 'invalidTime';
@@ -44,6 +47,7 @@ export function validateDraft(draft: TaskDraft): DraftResult {
       time: draft.time,
       reminderOffsetMin: draft.time === null ? null : draft.reminderOffsetMin,
       color: draft.color,
+      sticker: isStickerKey(draft.sticker) ? draft.sticker : null,
     },
   };
 }
@@ -56,6 +60,7 @@ export function draftFromTask(task: Task): TaskDraft {
     time: task.time,
     reminderOffsetMin: task.reminderOffsetMin,
     color: task.color,
+    sticker: isStickerKey(task.sticker) ? task.sticker : null,
   };
 }
 

@@ -1,14 +1,16 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { Confetti } from '@/core/components/Confetti';
 import { PaperBackground } from '@/core/components/PaperBackground';
 import { PostItCard } from '@/core/components/PostItCard';
 import type { Task } from '@/core/db/schema';
-import { colors, shadows } from '@/core/theme/colors';
+import { colors } from '@/core/theme/colors';
+import { makeStyles, useTheme } from '@/core/theme/theme';
 import { fonts } from '@/core/theme/typography';
 import { formatDayLong, formatDayTitle, isPastDay } from '@/core/time/day';
 import { useToday } from '@/core/time/dayStore';
@@ -18,11 +20,14 @@ import { useCarriedSources } from '../data/useCarriedSources';
 import { useDayTasks } from '../data/useDayTasks';
 import { splitForDisplay } from '../domain/task';
 import { useTodayStore } from '../store';
+import { useDayCelebration } from '../useDayCelebration';
 import { useTaskActions } from '../useTaskActions';
 import { DateStrip } from './DateStrip';
+import { EmptyState } from './EmptyState';
 import { TaskRow } from './TaskRow';
 
 export function TodayScreen() {
+  const styles = useStyles();
   const today = useToday();
   const selectedDay = useTodayStore((s) => s.selectedDay) ?? today;
   const selectDay = useTodayStore((s) => s.selectDay);
@@ -35,6 +40,8 @@ export function TodayScreen() {
   const isToday = selectedDay === today;
   const readOnly = isPastDay(selectedDay, today);
   const doneCount = dayTasks.filter((t) => t.status === 'done').length;
+  const allDone = isToday && dayTasks.length > 0 && doneCount === dayTasks.length;
+  const burst = useDayCelebration(selectedDay, allDone);
   const title = formatDayTitle(selectedDay, today);
   const subtitle = [
     title === formatDayLong(selectedDay) ? null : formatDayLong(selectedDay),
@@ -111,8 +118,14 @@ export function TodayScreen() {
           containerStyle={styles.list}
           contentContainerStyle={styles.listContent}
           ListHeaderComponent={
-            timed.length > 0 ? (
+            allDone || timed.length > 0 ? (
               <View>
+                {allDone && (
+                  <PostItCard color="green" tilt={-1.5} style={styles.banner}>
+                    <Text style={styles.bannerTitle}>{tr.today.allDoneTitle}</Text>
+                    <Text style={styles.bannerText}>{tr.today.allDoneText}</Text>
+                  </PostItCard>
+                )}
                 {timed.map((task, i) => (
                   <View key={task.id} style={styles.rowGap}>
                     <TaskRow {...rowProps(task)} position={i + 1} />
@@ -123,11 +136,7 @@ export function TodayScreen() {
           }
           ListEmptyComponent={
             timed.length === 0 ? (
-              <PostItCard color="yellow" tilt={-2} style={styles.empty}>
-                <Text style={styles.emptyText}>
-                  {isToday ? tr.today.empty : tr.today.emptyOtherDay}
-                </Text>
-              </PostItCard>
+              <EmptyState message={isToday ? tr.today.empty : tr.today.emptyOtherDay} />
             ) : undefined
           }
           renderItem={({ item, drag, isActive, getIndex }) => (
@@ -155,6 +164,7 @@ export function TodayScreen() {
           </Pressable>
         )}
 
+        {burst > 0 && <Confetti burst={burst} />}
         {actions.snackbar}
       </SafeAreaView>
     </View>
@@ -162,11 +172,12 @@ export function TodayScreen() {
 }
 
 function SlidersIcon() {
+  const theme = useTheme();
   return (
     <Svg width={22} height={22} viewBox="0 0 24 24">
       <Path
         d="M4 7h16M4 17h16"
-        stroke={colors.ink}
+        stroke={theme.text}
         strokeWidth={2.2}
         strokeLinecap="round"
         fill="none"
@@ -191,8 +202,8 @@ function SlidersIcon() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+const useStyles = makeStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.background },
   safe: { flex: 1 },
   header: {
     flexDirection: 'row',
@@ -202,15 +213,15 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   headerText: { flex: 1 },
-  title: { fontSize: 46, lineHeight: 52, fontFamily: fonts.hand, color: colors.ink },
-  subtitle: { fontSize: 14, fontFamily: fonts.bodyBold, color: colors.inkSoft },
+  title: { fontSize: 46, lineHeight: 52, fontFamily: fonts.hand, color: t.text },
+  subtitle: { fontSize: 14, fontFamily: fonts.bodyBold, color: t.textSoft },
   todayButton: {
     minHeight: 40,
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: 20,
-    backgroundColor: colors.card,
-    boxShadow: shadows.soft,
+    backgroundColor: t.surface,
+    boxShadow: t.shadows.soft,
   },
   settingsButton: {
     width: 44,
@@ -218,30 +229,24 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.card,
-    boxShadow: shadows.soft,
+    backgroundColor: t.surface,
+    boxShadow: t.shadows.soft,
   },
-  todayButtonText: { fontSize: 14, fontFamily: fonts.bodyHeavy, color: colors.ink },
+  todayButtonText: { fontSize: 14, fontFamily: fonts.bodyHeavy, color: t.text },
   notice: {
     alignSelf: 'center',
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 14,
-    backgroundColor: 'rgba(59, 58, 54, 0.07)',
+    backgroundColor: t.surfaceBorder,
   },
-  noticeText: { fontSize: 13, fontFamily: fonts.bodyBold, color: colors.inkSoft },
+  noticeText: { fontSize: 13, fontFamily: fonts.bodyBold, color: t.textSoft },
   list: { flex: 1 },
   listContent: { paddingTop: 12, paddingBottom: 140 },
   rowGap: { marginBottom: 14 },
-  empty: { marginTop: 40, marginHorizontal: 48 },
-  emptyText: {
-    paddingVertical: 12,
-    textAlign: 'center',
-    fontSize: 26,
-    lineHeight: 30,
-    fontFamily: fonts.hand,
-    color: colors.ink,
-  },
+  banner: { marginHorizontal: 32, marginBottom: 18 },
+  bannerTitle: { fontSize: 32, lineHeight: 36, fontFamily: fonts.hand, color: colors.ink },
+  bannerText: { fontSize: 14, fontFamily: fonts.bodyBold, color: colors.inkSoft },
   fab: {
     position: 'absolute',
     right: 24,
@@ -252,9 +257,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.postIt.yellow,
-    boxShadow: shadows.lifted,
+    boxShadow: t.shadows.lifted,
     transform: [{ rotate: '-6deg' }],
   },
   fabPressed: { transform: [{ rotate: '0deg' }, { scale: 0.94 }] },
   fabText: { fontSize: 36, lineHeight: 40, fontFamily: fonts.bodyHeavy, color: colors.ink },
-});
+}));

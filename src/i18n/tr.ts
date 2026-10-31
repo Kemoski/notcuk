@@ -20,6 +20,8 @@ export const tr = {
     goToToday: 'Bugüne git',
     dateStrip: 'Gün seçimi',
     pastDayNotice: 'Geçmiş gün · yalnızca görüntüleme',
+    allDoneTitle: 'Harika iş!',
+    allDoneText: 'Bugünkü her şey tamam, keyfini çıkar.',
     taskCount: (total: number, done: number) =>
       total === 0 ? 'Görev yok' : `${done}/${total} görev tamam`,
   },
@@ -50,6 +52,8 @@ export const tr = {
     reminderOption: (offset: number | null) =>
       offset === null ? 'Bildirim yok' : offset === 0 ? 'Tam saatinde' : `${offset} dk önce`,
     color: 'Renk',
+    sticker: 'Sticker',
+    noSticker: 'Sticker yok',
     notFound: 'Görev bulunamadı',
     errors: {
       titleRequired: 'Görev adı boş olamaz',
@@ -77,6 +81,11 @@ export const tr = {
       'Bu saatten sonra yapılmayan görevler kırmızıya döner. Gece yarısından sonraki bir saat seçersen, o saate kadar yaptıkların hâlâ önceki güne sayılır.',
     dayEndDefault: 'varsayılan',
     currentDay: (label: string) => `Şu an geçerli gün: ${label}`,
+    theme: 'Görünüm',
+    themes: {
+      light: { title: 'Açık', hint: 'krem kâğıt' },
+      dark: { title: 'Koyu', hint: 'mantar pano' },
+    },
     notifications: 'Bildirimler',
     notificationsOn: 'Bildirimler açık',
     notificationsOff: 'Bildirimler kapalı; hatırlatma alamazsın.',
@@ -88,6 +97,16 @@ export const tr = {
     batteryHelp:
       'Xiaomi, Samsung gibi bazı telefonlarda pil tasarrufu bildirimleri geciktirebilir. Notçuk için pil kısıtlamasını kaldır, Xiaomi\'de ayrıca "Otomatik başlatma"yı aç.',
     batteryButton: 'Pil ayarları',
+  },
+  stickers: {
+    book: 'Kitap',
+    bag: 'Çanta',
+    coffee: 'Kahve',
+    sneaker: 'Spor ayakkabısı',
+    basket: 'Alışveriş sepeti',
+    cat: 'Kedi',
+    star: 'Yıldız',
+    heart: 'Kalp',
   },
   colors: {
     yellow: 'Sarı',

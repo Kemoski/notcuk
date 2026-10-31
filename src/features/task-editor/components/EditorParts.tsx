@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { PaperBackground } from '@/core/components/PaperBackground';
-import { colors, shadows } from '@/core/theme/colors';
+import { makeStyles } from '@/core/theme/theme';
 import { fonts } from '@/core/theme/typography';
 
 /** Düzenleyicinin kâğıt zeminli, kaydırılabilir gövdesi. */
 export function Sheet({ children }: { children: ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.sheet}>
       <PaperBackground />
@@ -19,6 +20,7 @@ export function Sheet({ children }: { children: ReactNode }) {
 
 /** Solda etiket, sağda değer satırı. */
 export function Field({ label, children }: { label: string; children: ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -36,6 +38,7 @@ export function Chip({
   onPress?: () => void;
   strong?: boolean;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -48,7 +51,14 @@ export function Chip({
   );
 }
 
+/** Zemin üzerindeki alan etiketi ("Hatırlat" gibi alt satıra taşan alanlar için). */
+export function FieldLabel({ children }: { children: string }) {
+  const styles = useStyles();
+  return <Text style={styles.label}>{children}</Text>;
+}
+
 export function PrimaryButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable onPress={onPress} style={styles.primary} accessibilityRole="button">
       <Text style={styles.primaryText}>{label}</Text>
@@ -56,34 +66,30 @@ export function PrimaryButton({ label, onPress }: { label: string; onPress: () =
   );
 }
 
-export const partStyles = StyleSheet.create({
-  label: { fontSize: 15, fontFamily: fonts.bodyHeavy, color: colors.ink },
-});
-
-const styles = StyleSheet.create({
-  sheet: { flex: 1, backgroundColor: colors.paper },
+const useStyles = makeStyles((t) => ({
+  sheet: { flex: 1, backgroundColor: t.background },
   content: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 40, gap: 18 },
   field: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   fieldValue: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: partStyles.label,
+  label: { fontSize: 15, fontFamily: fonts.bodyHeavy, color: t.text },
   chip: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 16,
     borderRadius: 22,
-    backgroundColor: colors.card,
+    backgroundColor: t.surface,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: t.surfaceBorder,
   },
-  chipText: { fontSize: 15, fontFamily: fonts.bodyBold, color: colors.ink },
+  chipText: { fontSize: 15, fontFamily: fonts.bodyBold, color: t.text },
   chipStrong: { fontFamily: fonts.bodyHeavy },
   primary: {
     minHeight: 52,
     justifyContent: 'center',
     paddingHorizontal: 32,
     borderRadius: 26,
-    backgroundColor: colors.ink,
-    boxShadow: shadows.card,
+    backgroundColor: t.primary,
+    boxShadow: t.shadows.card,
   },
-  primaryText: { fontSize: 16, fontFamily: fonts.bodyHeavy, color: colors.postIt.yellow },
-});
+  primaryText: { fontSize: 16, fontFamily: fonts.bodyHeavy, color: t.onPrimary },
+}));

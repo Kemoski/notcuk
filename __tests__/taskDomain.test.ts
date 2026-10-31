@@ -7,6 +7,7 @@ const draft = (patch: Partial<TaskDraft> = {}): TaskDraft => ({
   day: '2026-10-31',
   time: null,
   reminderOffsetMin: null,
+  sticker: null,
   color: 'yellow',
   ...patch,
 });
@@ -23,8 +24,16 @@ describe('validateDraft', () => {
         time: null,
         reminderOffsetMin: null,
         color: 'yellow',
+        sticker: null,
       },
     });
+  });
+
+  it("bilinen sticker'ı saklar, bilinmeyeni düşürür", () => {
+    const cat = validateDraft(draft({ sticker: 'cat' }));
+    expect(cat.ok && cat.input.sticker).toBe('cat');
+    const unknown = validateDraft({ ...draft(), sticker: 'mickey' as never });
+    expect(unknown.ok && unknown.input.sticker).toBeNull();
   });
 
   it('saatsiz göreve hatırlatma kaydetmez', () => {

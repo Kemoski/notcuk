@@ -3,7 +3,8 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Polygon } from 'react-native-svg';
 
 import type { TaskColor } from '@/core/db/schema';
-import { colors, shadows } from '@/core/theme/colors';
+import { colors } from '@/core/theme/colors';
+import { useTheme } from '@/core/theme/theme';
 
 const FOLD = 22;
 
@@ -33,6 +34,7 @@ export function PostItCard({
   contentStyle,
   children,
 }: PostItCardProps) {
+  const theme = useTheme();
   const paper = missed ? colors.missedPaper : colors.postIt[color];
   const fold = missed ? colors.missedFold : colors.postItFold[color];
 
@@ -43,14 +45,14 @@ export function PostItCard({
           styles.note,
           {
             backgroundColor: paper,
-            boxShadow: lifted ? shadows.lifted : shadows.card,
+            boxShadow: lifted ? theme.shadows.lifted : theme.shadows.card,
           },
           contentStyle,
         ]}
       >
         {children}
         <Svg width={FOLD} height={FOLD} style={styles.fold} pointerEvents="none">
-          <Polygon points={`0,${FOLD} ${FOLD},0 ${FOLD},${FOLD}`} fill={colors.paper} />
+          <Polygon points={`0,${FOLD} ${FOLD},0 ${FOLD},${FOLD}`} fill={theme.background} />
           <Polygon points={`0,${FOLD} ${FOLD},0 0,0`} fill={fold} />
         </Svg>
       </View>

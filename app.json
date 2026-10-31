@@ -39,7 +39,8 @@
         }
       ],
       "./plugins/withCmakeVersion",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-asset"
     ],
     "scheme": "notcuk",
     "backgroundColor": "#FBF7EF",

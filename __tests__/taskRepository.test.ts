@@ -24,6 +24,7 @@ const input = (patch: Partial<TaskInput> = {}): TaskInput => ({
   day: '2026-10-31',
   time: null,
   reminderOffsetMin: null,
+  sticker: null,
   color: 'yellow',
   ...patch,
 });

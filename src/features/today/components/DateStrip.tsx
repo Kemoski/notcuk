@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 
-import { colors, shadows } from '@/core/theme/colors';
+import { colors } from '@/core/theme/colors';
+import { makeStyles } from '@/core/theme/theme';
 import { fonts } from '@/core/theme/typography';
 import {
   addDays,
@@ -26,6 +27,7 @@ interface DateStripProps {
 }
 
 export function DateStrip({ today, selected, onSelect }: DateStripProps) {
+  const styles = useStyles();
   const listRef = useRef<FlatList<DayKey>>(null);
   const days = useMemo(
     () =>
@@ -70,9 +72,15 @@ export function DateStrip({ today, selected, onSelect }: DateStripProps) {
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={formatDayTitle(item, today)}
           >
-            <Text style={styles.weekday}>{weekday}</Text>
-            <Text style={styles.dayNumber}>{dayOfMonth}</Text>
-            <View style={[styles.todayDot, item !== today && styles.hidden]} />
+            <Text style={[styles.weekday, isSelected && styles.onPostIt]}>{weekday}</Text>
+            <Text style={[styles.dayNumber, isSelected && styles.onPostIt]}>{dayOfMonth}</Text>
+            <View
+              style={[
+                styles.todayDot,
+                isSelected && styles.onPostItDot,
+                item !== today && styles.hidden,
+              ]}
+            />
           </Pressable>
         );
       }}
@@ -80,7 +88,7 @@ export function DateStrip({ today, selected, onSelect }: DateStripProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((t) => ({
   // Yatay liste varsayılan olarak boş dikey alanı kaplar; görev listesini aşağı itmesin.
   strip: { flexGrow: 0, flexShrink: 0 },
   content: { paddingHorizontal: 20, paddingVertical: 10, gap: CHIP_GAP },
@@ -91,24 +99,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
-    backgroundColor: colors.card,
+    backgroundColor: t.surface,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: t.surfaceBorder,
   },
   past: { opacity: 0.5 },
   selected: {
     backgroundColor: colors.postIt.yellow,
     borderColor: 'transparent',
-    boxShadow: shadows.card,
+    boxShadow: t.shadows.card,
     transform: [{ rotate: '-4deg' }, { translateY: -2 }],
   },
   weekday: {
     fontSize: 11,
     fontFamily: fonts.bodyBold,
-    color: colors.inkSoft,
+    color: t.textSoft,
     textTransform: 'uppercase',
   },
-  dayNumber: { fontSize: 20, fontFamily: fonts.bodyHeavy, color: colors.ink },
-  todayDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.ink },
+  dayNumber: { fontSize: 20, fontFamily: fonts.bodyHeavy, color: t.text },
+  todayDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: t.text },
+  // Seçili gün sarı post-it: üzerindeki yazı her temada mürekkep rengi.
+  onPostIt: { color: colors.ink },
+  onPostItDot: { backgroundColor: colors.ink },
   hidden: { opacity: 0 },
-});
+}));

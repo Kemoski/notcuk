@@ -1,15 +1,17 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { PaperBackground } from '@/core/components/PaperBackground';
 import { PostItCard } from '@/core/components/PostItCard';
 import { requestNotificationPermission } from '@/core/notifications/permissions';
-import { colors, shadows } from '@/core/theme/colors';
+import { colors } from '@/core/theme/colors';
+import { makeStyles } from '@/core/theme/theme';
 import { fonts } from '@/core/theme/typography';
 import { tr } from '@/i18n/tr';
 
 /** Sistem izninden önceki kısa açıklama (PLAN.md: ilk saatli görev eklenirken). */
 export function NotificationPermissionScreen() {
+  const styles = useStyles();
   const allow = async () => {
     // Reddedilse de uygulama çalışmaya devam eder; ayarlarda uyarı görünür.
     await requestNotificationPermission().catch(() => false);
@@ -41,8 +43,8 @@ export function NotificationPermissionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  sheet: { flex: 1, backgroundColor: colors.paper },
+const useStyles = makeStyles((t) => ({
+  sheet: { flex: 1, backgroundColor: t.background },
   content: { padding: 24, paddingTop: 32, gap: 24 },
   note: { paddingVertical: 24 },
   bell: { fontSize: 34 },
@@ -50,14 +52,14 @@ const styles = StyleSheet.create({
   body: { marginTop: 8, fontSize: 15, lineHeight: 22, fontFamily: fonts.body, color: colors.ink },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8 },
   later: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 18 },
-  laterText: { fontSize: 16, fontFamily: fonts.bodyBold, color: colors.inkSoft },
+  laterText: { fontSize: 16, fontFamily: fonts.bodyBold, color: t.textSoft },
   allow: {
     minHeight: 52,
     justifyContent: 'center',
     paddingHorizontal: 32,
     borderRadius: 26,
-    backgroundColor: colors.ink,
-    boxShadow: shadows.card,
+    backgroundColor: t.primary,
+    boxShadow: t.shadows.card,
   },
-  allowText: { fontSize: 16, fontFamily: fonts.bodyHeavy, color: colors.postIt.yellow },
-});
+  allowText: { fontSize: 16, fontFamily: fonts.bodyHeavy, color: t.onPrimary },
+}));

@@ -1,10 +1,12 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { PostItCard } from '@/core/components/PostItCard';
+import { StickerIcon } from '@/core/components/StickerIcon';
 import { colors } from '@/core/theme/colors';
+import { makeStyles } from '@/core/theme/theme';
 import { fonts } from '@/core/theme/typography';
 import { useClock } from '@/core/time/ClockContext';
 import { useToday } from '@/core/time/dayStore';
@@ -32,8 +34,9 @@ import {
 import { useTodayStore } from '@/features/today/store';
 import { tr } from '@/i18n/tr';
 import { ColorPicker } from './components/ColorPicker';
-import { Chip, Field, PrimaryButton, Sheet, partStyles } from './components/EditorParts';
+import { Chip, Field, FieldLabel, PrimaryButton, Sheet } from './components/EditorParts';
 import { ReminderPicker } from './components/ReminderPicker';
+import { StickerPicker } from './components/StickerPicker';
 
 interface TaskEditorScreenProps {
   /** 'new' ya da açılacak görevin id'si. */
@@ -43,6 +46,7 @@ interface TaskEditorScreenProps {
 }
 
 export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) {
+  const styles = useStyles();
   const clock = useClock();
   const today = useToday();
   const selectDay = useTodayStore((s) => s.selectDay);
@@ -61,6 +65,7 @@ export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) 
         day,
         time: null,
         reminderOffsetMin: defaultReminder,
+        sticker: null,
         color: 'yellow',
       };
     }
@@ -139,6 +144,11 @@ export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) 
           <Text style={[styles.noteText, !draft.note && styles.muted]}>
             {draft.note || tr.editor.noNote}
           </Text>
+          {draft.sticker && (
+            <View style={styles.sticker} pointerEvents="none">
+              <StickerIcon name={draft.sticker} size={48} />
+            </View>
+          )}
         </PostItCard>
         <View style={styles.chips}>
           <Chip label={formatDayTitle(draft.day, today)} />
@@ -181,6 +191,11 @@ export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) 
         <Text style={styles.counter}>
           {draft.title.length}/{TITLE_MAX_LENGTH}
         </Text>
+        {draft.sticker && (
+          <View style={styles.sticker} pointerEvents="none">
+            <StickerIcon name={draft.sticker} size={48} />
+          </View>
+        )}
       </PostItCard>
 
       <Field label={tr.editor.day}>
@@ -194,7 +209,7 @@ export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) 
 
       {draft.time && (
         <View style={styles.stacked}>
-          <Text style={partStyles.label}>{tr.editor.reminder}</Text>
+          <FieldLabel>{tr.editor.reminder}</FieldLabel>
           <ReminderPicker
             value={draft.reminderOffsetMin}
             onChange={(reminderOffsetMin) => update({ reminderOffsetMin })}
@@ -205,6 +220,11 @@ export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) 
       <Field label={tr.editor.color}>
         <ColorPicker value={draft.color} onChange={(color) => update({ color })} />
       </Field>
+
+      <View style={styles.stacked}>
+        <FieldLabel>{tr.editor.sticker}</FieldLabel>
+        <StickerPicker value={draft.sticker} onChange={(sticker) => update({ sticker })} />
+      </View>
 
       {error && <Text style={styles.error}>{tr.editor.errors[error]}</Text>}
 
@@ -222,8 +242,8 @@ export function TaskEditorScreen({ taskId, initialDay }: TaskEditorScreenProps) 
   );
 }
 
-const styles = StyleSheet.create({
-  heading: { fontSize: 38, lineHeight: 42, fontFamily: fonts.hand, color: colors.ink },
+const useStyles = makeStyles((t) => ({
+  heading: { fontSize: 38, lineHeight: 42, fontFamily: fonts.hand, color: t.text },
   note: { minHeight: 150, paddingBottom: 24 },
   input: { padding: 0 },
   titleText: { fontSize: 30, lineHeight: 34, fontFamily: fonts.hand, color: colors.ink },
@@ -245,10 +265,11 @@ const styles = StyleSheet.create({
     color: colors.inkSoft,
   },
   stacked: { gap: 10 },
+  sticker: { position: 'absolute', top: -16, right: -8, transform: [{ rotate: '10deg' }] },
   chips: { flexDirection: 'row', gap: 8 },
-  notice: { fontSize: 14, fontFamily: fonts.bodyBold, color: colors.inkSoft },
+  notice: { fontSize: 14, fontFamily: fonts.bodyBold, color: t.textSoft },
   error: { fontSize: 15, fontFamily: fonts.bodyHeavy, color: colors.missed },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8 },
   secondary: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 18 },
-  secondaryText: { fontSize: 16, fontFamily: fonts.bodyBold, color: colors.inkSoft },
-});
+  secondaryText: { fontSize: 16, fontFamily: fonts.bodyBold, color: t.textSoft },
+}));

@@ -8,8 +8,10 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { PostItCard } from '@/core/components/PostItCard';
-import { StatusCheckbox } from '@/core/components/StatusCheckbox';
+import { StickerIcon } from '@/core/components/StickerIcon';
+import { HandDrawnCheckbox } from '@/core/components/HandDrawnCheckbox';
 import type { Task } from '@/core/db/schema';
+import { isStickerKey } from '@/core/stickers';
 import { colors } from '@/core/theme/colors';
 import { tiltFromId } from '@/core/theme/tilt';
 import { fonts } from '@/core/theme/typography';
@@ -47,6 +49,7 @@ export function TaskRow({
   const statusLabel = tr.task.status[task.status];
   const missed = task.status === 'missed';
   const done = task.status === 'done';
+  const sticker = isStickerKey(task.sticker) ? task.sticker : null;
 
   return (
     <ReanimatedSwipeable
@@ -72,8 +75,8 @@ export function TaskRow({
           tilt={isDragging ? 0 : tiltFromId(task.id)}
           lifted={isDragging}
         >
-          <View style={styles.row}>
-            <StatusCheckbox
+          <View style={[styles.row, sticker && styles.rowWithSticker]}>
+            <HandDrawnCheckbox
               status={task.status}
               onPress={onToggle}
               accessibilityLabel={`${task.title}, ${statusLabel}`}
@@ -106,6 +109,11 @@ export function TaskRow({
               )}
             </View>
           )}
+          {sticker && (
+            <View style={styles.sticker} pointerEvents="none">
+              <StickerIcon name={sticker} size={40} />
+            </View>
+          )}
         </PostItCard>
       </Pressable>
     </ReanimatedSwipeable>
@@ -130,6 +138,9 @@ function DeleteAction({ progress }: { progress: SharedValue<number> }) {
 const styles = StyleSheet.create({
   swipe: { paddingHorizontal: 20, overflow: 'visible' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  // Sağ üst köşedeki sticker saat çipinin üstüne binmesin.
+  rowWithSticker: { paddingRight: 22 },
+  sticker: { position: 'absolute', top: -14, right: -10, transform: [{ rotate: '12deg' }] },
   title: { flex: 1, fontSize: 26, lineHeight: 30, fontFamily: fonts.hand, color: colors.ink },
   doneText: { opacity: 0.55 },
   missedText: { textDecorationLine: 'line-through', color: colors.missed },

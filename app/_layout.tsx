@@ -2,15 +2,24 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { db } from '@/core/db/client';
 import migrations from '@/core/db/migrations/migrations';
 import { colors } from '@/core/theme/colors';
+import { ThemeContext, themes } from '@/core/theme/theme';
 import { fontAssets } from '@/core/theme/typography';
+import { useSettingsStore } from '@/features/settings/store';
 import { DayBoundaryGate } from '@/features/today/DayBoundaryGate';
 import { tr } from '@/i18n/tr';
+
+const sheet = {
+  presentation: 'formSheet',
+  sheetGrabberVisible: true,
+  sheetCornerRadius: 28,
+} as const;
 
 export default function RootLayout() {
   const { success, error } = useMigrations(db, migrations);
@@ -20,41 +29,52 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <StatusBar style="dark" />
       {error ? (
         <View style={styles.center}>
           <Text style={styles.error}>{tr.db.migrationError}</Text>
           <Text>{error.message}</Text>
         </View>
       ) : ready ? (
+        <App />
+      ) : null}
+    </GestureHandlerRootView>
+  );
+}
+
+/** Veritabanı hazır olduktan sonra: ayarlar → tema → gün sınırı → ekranlar. */
+function App() {
+  const settings = useSettingsStore((s) => s.settings);
+  const hydrate = useSettingsStore((s) => s.hydrate);
+
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
+
+  if (!settings) return null;
+  const theme = themes[settings.theme];
+
+  return (
+    <ThemeContext.Provider value={theme}>
+      <StatusBar style={theme.statusBar} />
+      <View style={[styles.root, { backgroundColor: theme.background }]}>
         <DayBoundaryGate>
           <Stack
-            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: theme.background },
+            }}
           >
             <Stack.Screen name="index" />
-            <Stack.Screen
-              name="task/[id]"
-              options={{
-                presentation: 'formSheet',
-                sheetAllowedDetents: [0.9],
-                sheetGrabberVisible: true,
-                sheetCornerRadius: 28,
-              }}
-            />
+            <Stack.Screen name="task/[id]" options={{ ...sheet, sheetAllowedDetents: [0.9] }} />
             <Stack.Screen name="settings" />
             <Stack.Screen
               name="notification-permission"
-              options={{
-                presentation: 'formSheet',
-                sheetAllowedDetents: [0.6],
-                sheetGrabberVisible: true,
-                sheetCornerRadius: 28,
-              }}
+              options={{ ...sheet, sheetAllowedDetents: [0.6] }}
             />
           </Stack>
         </DayBoundaryGate>
-      ) : null}
-    </GestureHandlerRootView>
+      </View>
+    </ThemeContext.Provider>
   );
 }
 
