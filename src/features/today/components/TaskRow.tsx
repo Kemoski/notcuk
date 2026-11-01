@@ -87,6 +87,11 @@ export function TaskRow({
             >
               {label}
             </Text>
+            {task.templateId && (
+              <Text style={styles.repeat} accessibilityLabel={tr.routines.badge}>
+                ↻
+              </Text>
+            )}
             {task.time && (
               <View style={styles.timeChip}>
                 <Text style={styles.timeText}>{task.time}</Text>
@@ -150,6 +155,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: 'rgba(255, 255, 255, 0.65)',
   },
+  repeat: { fontSize: 18, fontFamily: fonts.bodyHeavy, color: colors.inkSoft },
   timeText: { fontSize: 14, fontFamily: fonts.bodyHeavy, color: colors.ink },
   note: {
     marginTop: 4,

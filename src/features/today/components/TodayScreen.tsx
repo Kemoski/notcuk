@@ -3,14 +3,13 @@ import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Confetti } from '@/core/components/Confetti';
 import { PaperBackground } from '@/core/components/PaperBackground';
 import { PostItCard } from '@/core/components/PostItCard';
 import type { Task } from '@/core/db/schema';
 import { colors } from '@/core/theme/colors';
-import { makeStyles, useTheme } from '@/core/theme/theme';
+import { makeStyles } from '@/core/theme/theme';
 import { fonts } from '@/core/theme/typography';
 import { formatDayLong, formatDayTitle, isPastDay } from '@/core/time/day';
 import { useToday } from '@/core/time/dayStore';
@@ -24,6 +23,7 @@ import { useDayCelebration } from '../useDayCelebration';
 import { useTaskActions } from '../useTaskActions';
 import { DateStrip } from './DateStrip';
 import { EmptyState } from './EmptyState';
+import { TodayHeader } from './TodayHeader';
 import { TaskRow } from './TaskRow';
 
 export function TodayScreen() {
@@ -68,31 +68,11 @@ export function TodayScreen() {
     <View style={styles.screen}>
       <PaperBackground />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <View style={styles.header}>
-          <View style={styles.headerText}>
-            <Text style={styles.title} accessibilityRole="header">
-              {title}
-            </Text>
-            <Text style={styles.subtitle}>{subtitle}</Text>
-          </View>
-          {!isToday && (
-            <Pressable
-              onPress={() => selectDay(null)}
-              style={styles.todayButton}
-              accessibilityRole="button"
-            >
-              <Text style={styles.todayButtonText}>{tr.today.backToToday}</Text>
-            </Pressable>
-          )}
-          <Pressable
-            onPress={() => router.push('/settings')}
-            style={styles.settingsButton}
-            accessibilityRole="button"
-            accessibilityLabel={tr.today.openSettings}
-          >
-            <SlidersIcon />
-          </Pressable>
-        </View>
+        <TodayHeader
+          title={title}
+          subtitle={subtitle}
+          onBackToToday={isToday ? undefined : () => selectDay(null)}
+        />
 
         <DateStrip
           today={today}
@@ -171,68 +151,9 @@ export function TodayScreen() {
   );
 }
 
-function SlidersIcon() {
-  const theme = useTheme();
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24">
-      <Path
-        d="M4 7h16M4 17h16"
-        stroke={theme.text}
-        strokeWidth={2.2}
-        strokeLinecap="round"
-        fill="none"
-      />
-      <Circle
-        cx={9}
-        cy={7}
-        r={2.8}
-        fill={colors.postIt.yellow}
-        stroke={colors.ink}
-        strokeWidth={2}
-      />
-      <Circle
-        cx={15}
-        cy={17}
-        r={2.8}
-        fill={colors.postIt.pink}
-        stroke={colors.ink}
-        strokeWidth={2}
-      />
-    </Svg>
-  );
-}
-
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.background },
   safe: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingTop: 8,
-  },
-  headerText: { flex: 1 },
-  title: { fontSize: 46, lineHeight: 52, fontFamily: fonts.hand, color: t.text },
-  subtitle: { fontSize: 14, fontFamily: fonts.bodyBold, color: t.textSoft },
-  todayButton: {
-    minHeight: 40,
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    backgroundColor: t.surface,
-    boxShadow: t.shadows.soft,
-  },
-  settingsButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.surface,
-    boxShadow: t.shadows.soft,
-  },
-  todayButtonText: { fontSize: 14, fontFamily: fonts.bodyHeavy, color: t.text },
   notice: {
     alignSelf: 'center',
     paddingHorizontal: 14,

@@ -7,6 +7,7 @@ import { createDayBoundaryService } from '@/core/time/dayBoundaryService';
 import { useDayStore } from '@/core/time/dayStore';
 import { logicalToday } from '@/core/time/logicalDay';
 import { useSettingsStore } from '@/features/settings/store';
+import { routineCommands } from '@/features/recurring/routineCommands';
 import { taskCommands } from './taskCommands';
 import { useReminderSetup } from './useReminderSetup';
 
@@ -32,8 +33,10 @@ export function DayBoundaryGate({ children }: { children: ReactNode }) {
     const service = createDayBoundaryService(db, clock);
     const run = () => {
       const { today: newToday, missedIds } = service.rollover(dayEndTime);
+      // Bugünün rutin görevleri (aynı gün tekrar çalışırsa bir şey üretmez).
+      routineCommands.generateToday(newToday);
       setToday(newToday);
-      // Kaçırılanların bildirimini iptal et, kalanları veritabanıyla eşitle.
+      // Kaçırılanların bildirimini iptal et, kalanları (yeni rutinler dahil) eşitle.
       taskCommands.resyncReminders(newToday, missedIds).catch(() => undefined);
     };
 

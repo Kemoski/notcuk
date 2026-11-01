@@ -1,4 +1,4 @@
-import { and, eq, gte, isNotNull, min } from 'drizzle-orm';
+import { and, count, eq, gte, isNotNull, min, sql } from 'drizzle-orm';
 
 import { tasks, type Task } from '@/core/db/schema';
 import type { AppDb } from '@/core/db/types';
@@ -147,6 +147,20 @@ export function createTaskRepository(db: AppDb, { clock, newId }: TaskRepository
         })
         .run();
       return getById(copyId)!;
+    },
+
+    /** Canlı sorgu için: gün başına toplam ve yapılmış görev sayısı (takvim ve seri). */
+    dayStatsQuery() {
+      return db
+        .select({
+          day: tasks.day,
+          total: count(),
+          done: sql<number>`sum(case when ${tasks.status} = 'done' then 1 else 0 end)`.mapWith(
+            Number,
+          ),
+        })
+        .from(tasks)
+        .groupBy(tasks.day);
     },
 
     /** Canlı sorgu için: bugüne taşınmış görevlerin kaynak id'leri. */

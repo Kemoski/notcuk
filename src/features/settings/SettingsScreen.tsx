@@ -1,9 +1,9 @@
-import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PaperBackground } from '@/core/components/PaperBackground';
 import { PostItCard } from '@/core/components/PostItCard';
+import { ScreenHeader } from '@/core/components/ScreenHeader';
 import type { Theme } from '@/core/db/schema';
 import { colors } from '@/core/theme/colors';
 import { makeStyles } from '@/core/theme/theme';
@@ -29,19 +29,7 @@ export function SettingsScreen() {
     <View style={styles.screen}>
       <PaperBackground />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <View style={styles.header}>
-          <Pressable
-            onPress={() => router.back()}
-            style={styles.back}
-            accessibilityRole="button"
-            accessibilityLabel={tr.common.back}
-          >
-            <Text style={styles.backText}>‹</Text>
-          </Pressable>
-          <Text style={styles.title} accessibilityRole="header">
-            {tr.settings.title}
-          </Text>
-        </View>
+        <ScreenHeader title={tr.settings.title} />
 
         <ScrollView contentContainerStyle={styles.content}>
           <PostItCard color="blue" tilt={-1}>
@@ -102,24 +90,6 @@ export function SettingsScreen() {
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.background },
   safe: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingTop: 8,
-  },
-  back: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.surface,
-    boxShadow: t.shadows.soft,
-  },
-  backText: { fontSize: 30, lineHeight: 34, fontFamily: fonts.bodyHeavy, color: t.text },
-  title: { fontSize: 46, lineHeight: 52, fontFamily: fonts.hand, color: t.text },
   content: { padding: 20, paddingTop: 16, paddingBottom: 48, gap: 24 },
   sectionTitle: { fontSize: 30, lineHeight: 34, fontFamily: fonts.hand, color: colors.ink },
   help: {

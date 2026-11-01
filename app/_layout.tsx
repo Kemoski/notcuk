@@ -67,6 +67,9 @@ function App() {
             <Stack.Screen name="index" />
             <Stack.Screen name="task/[id]" options={{ ...sheet, sheetAllowedDetents: [0.9] }} />
             <Stack.Screen name="settings" />
+            <Stack.Screen name="routines" />
+            <Stack.Screen name="routine/[id]" options={{ ...sheet, sheetAllowedDetents: [0.92] }} />
+            <Stack.Screen name="history" />
             <Stack.Screen
               name="notification-permission"
               options={{ ...sheet, sheetAllowedDetents: [0.6] }}
