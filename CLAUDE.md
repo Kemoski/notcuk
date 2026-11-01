@@ -54,6 +54,17 @@ npm run db:generate      # drizzle-kit migration üret
 
 Bir faz bitmeden önce typecheck, lint ve test temiz olmalı.
 
+Günlük kullanım için bağımsız sürüm (JS gömülü, Metro gerekmez; önce Metro'yu durdur):
+
+```powershell
+cd C:\dev\notcuk\android
+.\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a
+# çıktı: android\app\build\outputs\apk\release\app-release.apk
+```
+
+Release şimdilik debug anahtarıyla imzalı (dev build ile aynı anahtar → üstüne güncellenir,
+veri silinmez). Play Store için gerçek imza anahtarı Faz 6'da.
+
 ## Ortam (Windows)
 
 JDK 17 (Temurin) `JAVA_HOME`, Android SDK `ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk`.
