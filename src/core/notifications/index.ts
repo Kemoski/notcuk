@@ -6,4 +6,6 @@ import { createNotificationService } from './notificationService';
 export const notificationService = createNotificationService(expoGateway, systemClock, {
   body: tr.notifications.body,
   snoozedBody: tr.notifications.snoozedBody,
+  summaryTitle: tr.notifications.summaryTitle,
+  summaryBody: tr.notifications.summaryBody,
 });

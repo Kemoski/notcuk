@@ -9,6 +9,7 @@ import {
 import { colors } from '@/core/theme/colors';
 import { fonts } from '@/core/theme/typography';
 import { tr } from '@/i18n/tr';
+import { EveningSummarySetting } from './EveningSummarySetting';
 
 const BATTERY_SETTINGS = 'android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS';
 
@@ -56,6 +57,9 @@ export function NotificationSettings() {
           }}
         />
       )}
+
+      <View style={styles.divider} />
+      <EveningSummarySetting />
 
       <View style={styles.divider} />
       <Text style={styles.subTitle}>{tr.settings.batteryTitle}</Text>

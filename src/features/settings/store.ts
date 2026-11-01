@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import type { Settings, Theme } from '@/core/db/schema';
+import { onTasksChanged } from '@/features/today/onTasksChanged';
 import { settingsRepository } from './data/repository';
 
 interface SettingsState {
@@ -8,6 +9,8 @@ interface SettingsState {
   hydrate: () => void;
   setDayEndTime: (time: string) => void;
   setTheme: (theme: Theme) => void;
+  /** null = akşam özeti kapalı. */
+  setEveningSummaryTime: (time: string | null) => void;
 }
 
 export const useSettingsStore = create<SettingsState>((set) => ({
@@ -15,4 +18,8 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   hydrate: () => set({ settings: settingsRepository.get() }),
   setDayEndTime: (dayEndTime) => set({ settings: settingsRepository.update({ dayEndTime }) }),
   setTheme: (theme) => set({ settings: settingsRepository.update({ theme }) }),
+  setEveningSummaryTime: (eveningSummaryTime) => {
+    set({ settings: settingsRepository.update({ eveningSummaryTime }) });
+    onTasksChanged();
+  },
 }));

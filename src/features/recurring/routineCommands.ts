@@ -2,6 +2,7 @@ import { notificationService } from '@/core/notifications';
 import type { Task } from '@/core/db/schema';
 import type { DayKey } from '@/core/time/day';
 import { settingsRepository } from '@/features/settings/data/repository';
+import { onTasksChanged } from '@/features/today/onTasksChanged';
 import { templateRepository } from './data/repository';
 import type { RoutineInput } from './domain/recurrence';
 
@@ -11,6 +12,7 @@ function scheduleCreated(created: readonly Task[]): void {
   for (const task of created) {
     notificationService.syncTask(task, dayEndTime).catch(() => undefined);
   }
+  if (created.length > 0) onTasksChanged();
 }
 
 /**

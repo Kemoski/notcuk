@@ -68,6 +68,10 @@ export const tr = {
     body: (offsetMin: number, time: string) =>
       offsetMin === 0 ? `Şimdi · ${time}` : `${offsetMin} dk sonra · ${time}`,
     snoozedBody: (time: string) => `Ertelendi · ${time}`,
+    summaryChannelName: 'Günlük özet',
+    summaryTitle: 'Akşam özeti',
+    summaryBody: (remaining: number) =>
+      remaining === 1 ? 'Bugün 1 görevin kaldı' : `Bugün ${remaining} görevin kaldı`,
     permissionTitle: 'Zamanında haber verelim mi?',
     permissionBody:
       'Saatli görevlerinden önce telefonuna küçük bir hatırlatma düşelim. Bunun için bildirim izni gerekiyor; istediğin zaman ayarlardan kapatabilirsin.',
@@ -93,6 +97,11 @@ export const tr = {
     openSystemSettings: 'Ayarları aç',
     allow: 'İzin ver',
     exactOff: 'Kesin zamanlama izni yok; bildirimler birkaç dakika gecikebilir.',
+    summaryTitle: 'Akşam özeti',
+    summaryHelp:
+      'Seçtiğin saatte bugün kaç görevin kaldığını hatırlatır; hepsi bittiyse sessiz kalır.',
+    summaryOff: 'Kapalı',
+    summaryPick: 'Saat seç',
     batteryTitle: 'Bildirimler gecikiyorsa',
     batteryHelp:
       'Xiaomi, Samsung gibi bazı telefonlarda pil tasarrufu bildirimleri geciktirebilir. Notçuk için pil kısıtlamasını kaldır, Xiaomi\'de ayrıca "Otomatik başlatma"yı aç.',
@@ -123,6 +132,29 @@ export const tr = {
     legendMissed: 'kaçırılan var',
     prevMonth: 'Önceki ay',
     nextMonth: 'Sonraki ay',
+  },
+  widget: {
+    openOnce: "Görevlerin burada görünsün diye Notçuk'u bir kez aç.",
+    more: (n: number) => `+${n} görev daha`,
+  },
+  backup: {
+    title: 'Yedekleme',
+    help: 'Bütün görevlerini, rutinlerini ve ayarlarını tek bir dosyaya kaydet. Telefon değiştirirken ya da veri kaybına karşı işe yarar.',
+    export: 'Yedeği paylaş',
+    import: 'Yedekten geri yükle',
+    shareTitle: 'Notçuk yedeğini kaydet',
+    confirmTitle: 'Yedek geri yüklensin mi?',
+    confirmBody: (tasks: number, templates: number) =>
+      `Yedekte ${tasks} görev ve ${templates} rutin var. Şu anki bütün verilerin bununla değiştirilecek.`,
+    confirmAction: 'Geri yükle',
+    restored: 'Yedek geri yüklendi.',
+    failed: 'Bir şeyler ters gitti, verilerine dokunulmadı.',
+    errors: {
+      invalidJson: 'Bu dosya okunamadı.',
+      notNotcuk: 'Bu bir Notçuk yedeği değil.',
+      unsupportedVersion: 'Bu yedek daha yeni bir Notçuk sürümünden; önce uygulamayı güncelle.',
+      invalidData: 'Yedek dosyası bozuk görünüyor.',
+    },
   },
   stickers: {
     book: 'Kitap',

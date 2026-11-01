@@ -20,6 +20,7 @@ export function useReminderSetup() {
   useEffect(() => {
     setupReminderChannel({
       channelName: tr.notifications.channelName,
+      summaryChannelName: tr.notifications.summaryChannelName,
       doneAction: tr.notifications.doneAction,
       snoozeAction: tr.notifications.snoozeAction,
     }).catch(() => undefined);

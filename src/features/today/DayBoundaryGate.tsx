@@ -1,14 +1,11 @@
 import { useEffect, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
-import { db } from '@/core/db/client';
 import { useClock } from '@/core/time/ClockContext';
-import { createDayBoundaryService } from '@/core/time/dayBoundaryService';
 import { useDayStore } from '@/core/time/dayStore';
 import { logicalToday } from '@/core/time/logicalDay';
 import { useSettingsStore } from '@/features/settings/store';
-import { routineCommands } from '@/features/recurring/routineCommands';
-import { taskCommands } from './taskCommands';
+import { processDayBoundary } from './processDayBoundary';
 import { useReminderSetup } from './useReminderSetup';
 
 /** Uygulama açıkken gece yarısı geçerse diye mantıksal günü bu aralıkla yokla. */
@@ -24,21 +21,12 @@ export function DayBoundaryGate({ children }: { children: ReactNode }) {
   const clock = useClock();
   const dayEndTime = useSettingsStore((s) => s.settings?.dayEndTime);
   const today = useDayStore((s) => s.today);
-  const setToday = useDayStore((s) => s.setToday);
 
   useReminderSetup();
 
   useEffect(() => {
     if (!dayEndTime) return;
-    const service = createDayBoundaryService(db, clock);
-    const run = () => {
-      const { today: newToday, missedIds } = service.rollover(dayEndTime);
-      // Bugünün rutin görevleri (aynı gün tekrar çalışırsa bir şey üretmez).
-      routineCommands.generateToday(newToday);
-      setToday(newToday);
-      // Kaçırılanların bildirimini iptal et, kalanları (yeni rutinler dahil) eşitle.
-      taskCommands.resyncReminders(newToday, missedIds).catch(() => undefined);
-    };
+    const run = () => processDayBoundary(clock, dayEndTime);
 
     run();
     const subscription = AppState.addEventListener('change', (state) => {
@@ -52,7 +40,7 @@ export function DayBoundaryGate({ children }: { children: ReactNode }) {
       subscription.remove();
       clearInterval(timer);
     };
-  }, [clock, dayEndTime, setToday]);
+  }, [clock, dayEndTime]);
 
   return today ? children : null;
 }

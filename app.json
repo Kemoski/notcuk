@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FBF7EF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -40,7 +40,41 @@
       ],
       "./plugins/withCmakeVersion",
       "@react-native-community/datetimepicker",
-      "expo-asset"
+      "expo-asset",
+      "expo-sharing",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": ["./node_modules/@expo-google-fonts/caveat/700Bold/Caveat_700Bold.ttf"],
+          "widgets": [
+            {
+              "name": "TodayWidget",
+              "label": "Notçuk · Bugün",
+              "description": "Bugünün ilk 5 görevi",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000,
+              "previewImage": "./assets/widget-preview.png"
+            }
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#FBF7EF",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#5A4433"
+          }
+        }
+      ]
     ],
     "scheme": "notcuk",
     "backgroundColor": "#FBF7EF",

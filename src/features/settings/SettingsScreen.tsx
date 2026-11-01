@@ -12,6 +12,7 @@ import { formatDayLong } from '@/core/time/day';
 import { useToday } from '@/core/time/dayStore';
 import { DAY_END_OPTIONS, DEFAULT_DAY_END_TIME } from '@/core/time/logicalDay';
 import { tr } from '@/i18n/tr';
+import { BackupSettings } from '@/features/backup/components/BackupSettings';
 import { NotificationSettings } from './components/NotificationSettings';
 import { useSettingsStore } from './store';
 
@@ -81,6 +82,8 @@ export function SettingsScreen() {
           </PostItCard>
 
           <NotificationSettings />
+
+          <BackupSettings />
         </ScrollView>
       </SafeAreaView>
     </View>

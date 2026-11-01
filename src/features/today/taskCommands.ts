@@ -4,6 +4,7 @@ import type { DayKey } from '@/core/time/day';
 import { settingsRepository } from '@/features/settings/data/repository';
 import { taskRepository } from './data/repository';
 import type { TaskInput } from './domain/task';
+import { onTasksChanged } from './onTasksChanged';
 
 /**
  * Görev değişiklikleri buradan geçer: veritabanı + bildirim senkronu birlikte.
@@ -15,6 +16,7 @@ const dayEndTime = () => settingsRepository.get().dayEndTime;
 /** Bildirim hatası görevi kaydetmeyi engellemez; açılıştaki resync düzeltir. */
 function sync(task: Task): Task {
   notificationService.syncTask(task, dayEndTime()).catch(() => undefined);
+  onTasksChanged();
   return task;
 }
 
@@ -31,6 +33,7 @@ export const taskCommands = {
   remove: (id: string) => {
     const removed = taskRepository.remove(id);
     notificationService.cancelTask(id).catch(() => undefined);
+    onTasksChanged();
     return removed;
   },
 
@@ -38,5 +41,6 @@ export const taskCommands = {
   async resyncReminders(today: DayKey, missedIds: readonly string[]): Promise<void> {
     await Promise.all(missedIds.map((id) => notificationService.cancelTask(id)));
     await notificationService.resyncAll(taskRepository.listUpcomingReminders(today), dayEndTime());
+    onTasksChanged();
   },
 };
