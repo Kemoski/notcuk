@@ -12,6 +12,7 @@ import { createBackupRepository } from './data/backupRepository';
 import {
   backupFileName,
   buildBackup,
+  MAX_BACKUP_BYTES,
   parseBackup,
   type BackupData,
   type BackupError,
@@ -40,7 +41,11 @@ export async function pickBackup(): Promise<PickResult> {
     copyToCacheDirectory: true,
   });
   if (result.canceled || result.assets.length === 0) return null;
-  const text = await new File(result.assets[0].uri).text();
+  const file = new File(result.assets[0].uri);
+  // Sınırı aşan dosya belleğe hiç okunmaz.
+  const size = result.assets[0].size ?? file.size;
+  if (size > MAX_BACKUP_BYTES) return { ok: false, error: 'tooLarge' };
+  const text = await file.text();
   return parseBackup(text);
 }
 

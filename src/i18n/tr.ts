@@ -150,6 +150,7 @@ export const tr = {
     restored: 'Yedek geri yüklendi.',
     failed: 'Bir şeyler ters gitti, verilerine dokunulmadı.',
     errors: {
+      tooLarge: 'Dosya bir Notçuk yedeği için çok büyük (en fazla 5 MB).',
       invalidJson: 'Bu dosya okunamadı.',
       notNotcuk: 'Bu bir Notçuk yedeği değil.',
       unsupportedVersion: 'Bu yedek daha yeni bir Notçuk sürümünden; önce uygulamayı güncelle.',

@@ -87,4 +87,46 @@ describe('JSON yedek', () => {
     const broken = { ...buildBackup(setup('c').backup.exportData(), NOW), tasks: [{ id: 1 }] };
     expect(parseBackup(JSON.stringify(broken))).toEqual({ ok: false, error: 'invalidData' });
   });
+
+  describe('kötü niyetli ya da bozuk içerik', () => {
+    const valid = () => {
+      const app = setup('d');
+      seed(app);
+      return buildBackup(app.backup.exportData(), NOW);
+    };
+    const reject = (file: unknown) => parseBackup(JSON.stringify(file));
+
+    it('takvimde olmayan gün, bozuk saat ve hatalı hatırlatmayı reddeder', () => {
+      const base = valid();
+      const withTask = (patch: object) => ({ ...base, tasks: [{ ...base.tasks[0], ...patch }] });
+      expect(reject(withTask({ day: '2026-13-45' }))).toEqual({ ok: false, error: 'invalidData' });
+      expect(reject(withTask({ day: 'abc' }))).toEqual({ ok: false, error: 'invalidData' });
+      expect(reject(withTask({ time: '25:99' }))).toEqual({ ok: false, error: 'invalidData' });
+      expect(reject(withTask({ reminderOffsetMin: 7 }))).toEqual({
+        ok: false,
+        error: 'invalidData',
+      });
+      expect(reject(withTask({ sticker: 'mickey' }))).toEqual({ ok: false, error: 'invalidData' });
+      expect(reject({ ...base, settings: { ...base.settings, dayEndTime: '9:00' } })).toEqual({
+        ok: false,
+        error: 'invalidData',
+      });
+    });
+
+    it("aşırı uzun başlığı, tekrarlanan id'yi ve dev dosyayı reddeder", () => {
+      const base = valid();
+      const long = { ...base, tasks: [{ ...base.tasks[0], title: 'a'.repeat(81) }] };
+      expect(reject(long)).toEqual({ ok: false, error: 'invalidData' });
+      const dup = { ...base, tasks: [base.tasks[0], base.tasks[0]] };
+      expect(reject(dup)).toEqual({ ok: false, error: 'invalidData' });
+      expect(parseBackup(' '.repeat(5 * 1024 * 1024 + 1))).toEqual({
+        ok: false,
+        error: 'tooLarge',
+      });
+    });
+
+    it('geçerli yedek doğrulamadan geçer', () => {
+      expect(reject(valid()).ok).toBe(true);
+    });
+  });
 });

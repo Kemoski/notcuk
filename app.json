@@ -23,6 +23,11 @@
         "android.permission.SCHEDULE_EXACT_ALARM",
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.USE_EXACT_ALARM"
+      ],
+      "allowBackup": false,
+      "blockedPermissions": [
+        "com.google.android.c2dm.permission.RECEIVE",
+        "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"
       ]
     },
     "web": {
@@ -74,7 +79,8 @@
             "backgroundColor": "#5A4433"
           }
         }
-      ]
+      ],
+      "./plugins/withReleaseHardening"
     ],
     "scheme": "notcuk",
     "backgroundColor": "#FBF7EF",

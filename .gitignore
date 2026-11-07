@@ -12,11 +12,24 @@ expo-env.d.ts
 # Native
 .kotlin/
 *.orig.*
+*.apk
+*.aab
+
+# İmza anahtarları ve gizli bilgiler (asla repoya girmez)
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
 *.mobileprovision
+keystore.properties
+local.properties
+.env
+.env.*
+!.env.example
+
+# Kişisel yedek dosyaları
+notcuk-yedek-*.json
 
 # Metro
 .metro-health-check*

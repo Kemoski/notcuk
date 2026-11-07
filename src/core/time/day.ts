@@ -17,6 +17,15 @@ export function fromDayKey(key: DayKey): Date {
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
 }
 
+/**
+ * Dışarıdan gelen değer (bağlantı parametresi, yedek dosyası) gerçek bir gün mü?
+ * Biçim yetmez: 2026-13-45 gibi takvimde olmayan günler de reddedilir.
+ */
+export function isDayKey(value: unknown): value is DayKey {
+  if (typeof value !== 'string' || !DAY_KEY_RE.test(value)) return false;
+  return toDayKey(fromDayKey(value)) === value;
+}
+
 export function addDays(key: DayKey, amount: number): DayKey {
   return toDayKey(addDaysToDate(fromDayKey(key), amount));
 }

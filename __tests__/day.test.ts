@@ -5,6 +5,7 @@ import {
   formatDayChip,
   formatDayTitle,
   fromDayKey,
+  isDayKey,
   isPastDay,
   isValidTime,
   toDayKey,
@@ -15,6 +16,15 @@ describe('gün anahtarı', () => {
     const date = new Date(2026, 9, 31, 23, 59);
     expect(toDayKey(date)).toBe('2026-10-31');
     expect(fromDayKey('2026-10-31').getTime()).toBe(new Date(2026, 9, 31).getTime());
+  });
+
+  it('dışarıdan gelen değerin gerçek bir gün olup olmadığını anlar', () => {
+    expect(isDayKey('2026-11-07')).toBe(true);
+    expect(isDayKey('2026-02-30')).toBe(false);
+    expect(isDayKey('2026-13-01')).toBe(false);
+    expect(isDayKey('abc')).toBe(false);
+    expect(isDayKey(['2026-11-07'])).toBe(false);
+    expect(isDayKey(undefined)).toBe(false);
   });
 
   it('geçersiz anahtarda hata verir', () => {

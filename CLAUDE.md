@@ -57,21 +57,21 @@ Bir faz bitmeden önce typecheck, lint ve test temiz olmalı.
 Günlük kullanım için bağımsız sürüm (JS gömülü, Metro gerekmez; önce Metro'yu durdur):
 
 ```powershell
-cd C:\dev\notcuk\android
+cd android
 .\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a
 # çıktı: android\app\build\outputs\apk\release\app-release.apk
 ```
 
-Release şimdilik debug anahtarıyla imzalı (dev build ile aynı anahtar → üstüne güncellenir,
-veri silinmez). Play Store için gerçek imza anahtarı Faz 6'da.
+Release imzası `plugins/withReleaseHardening.js` ile: anahtar bilgileri repoda değil,
+`~/.gradle/gradle.properties` içindeki `NOTCUK_RELEASE_*` değişkenlerinde. Yoksa debug
+anahtarıyla derlenir. Anahtar dosyasını ya da şifreleri asla repoya ekleme.
 
 ## Ortam (Windows)
 
 JDK 17 (Temurin) `JAVA_HOME`, Android SDK `ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk`.
-Proje fiziksel olarak `C:\dev\notcuk` içinde; `OneDrive\Masaüstü\Projects\post_it\notcuk`
-ona giden bir junction. Native komutları (`expo prebuild`, `expo run:android`, Gradle)
-**her zaman `C:\dev\notcuk` yolundan** çalıştır: `Masaüstü`'ndeki `ü`, Windows'un
-Cp1254 kodlamasıyla Gradle/autolinking yollarını bozuyor.
+Proje yolunda Türkçe karakter (ör. `Masaüstü`) olmamalı: Windows'un Cp1254 kodlaması
+Gradle/autolinking yollarını bozuyor. Projeyi ASCII bir yola koy (ör. `C:\dev\notcuk`)
+ve native komutları (`expo prebuild`, `expo run:android`, Gradle) oradan çalıştır.
 
 Native derleme SDK'da `cmake;3.31.6` ister (`plugins/withCmakeVersion.js`); eski
 CMake'in ninja'sı 260 karakter sınırına takılıyor. Kurulum:
