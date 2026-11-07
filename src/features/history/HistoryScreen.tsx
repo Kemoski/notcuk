@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
 
 import { PaperBackground } from '@/core/components/PaperBackground';
 import { PostItCard } from '@/core/components/PostItCard';
@@ -18,6 +19,8 @@ import { taskRepository } from '@/features/today/data/repository';
 import { useTodayStore } from '@/features/today/store';
 import { tr } from '@/i18n/tr';
 import { computeStreak, doneRatio, monthGrid, ratioColor, type DayStat } from './domain/stats';
+
+const DOT = 8;
 
 export function HistoryScreen() {
   const styles = useStyles();
@@ -139,7 +142,9 @@ function DayCell({
       <Text style={[styles.dayNumber, day === today && styles.todayNumber]}>
         {fromDayKey(day).getDate()}
       </Text>
-      <View style={[styles.dot, { backgroundColor: dotColor }]} />
+      <Svg width={DOT} height={DOT}>
+        <Circle cx={DOT / 2} cy={DOT / 2} r={DOT / 2} fill={dotColor} />
+      </Svg>
     </Pressable>
   );
 }

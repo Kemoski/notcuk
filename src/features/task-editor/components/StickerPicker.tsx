@@ -47,7 +47,8 @@ export function StickerPicker({ value, onChange }: StickerPickerProps) {
 }
 
 const useStyles = makeStyles((t) => ({
-  row: { gap: 8, paddingVertical: 4 },
+  // Seçili kutu büyüyüp eğilir; kesilmemesi için dikey pay.
+  row: { gap: 8, paddingVertical: 10, paddingHorizontal: 4 },
   option: {
     width: 52,
     height: 52,

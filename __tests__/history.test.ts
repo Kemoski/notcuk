@@ -44,6 +44,7 @@ describe('takvim', () => {
     expect(doneRatio({ day: 'x', total: 4, done: 1 })).toBe(0.25);
     expect(ratioColor(0)).toBe('#e5484d');
     expect(ratioColor(1)).toBe('#2e9e4f');
+    expect(ratioColor(0.5)).toBe('#f5a524');
   });
 
   it('ayı Pazartesi başlayan haftalara böler', () => {

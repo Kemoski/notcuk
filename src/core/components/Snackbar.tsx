@@ -36,7 +36,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 16,
     right: 16,
-    bottom: 24,
+    // + düğmesinin (bottom 32, 66 yükseklik) üstünde dursun.
+    bottom: 112,
     minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',

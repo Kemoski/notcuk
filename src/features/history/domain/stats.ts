@@ -32,13 +32,20 @@ export function computeStreak(stats: ReadonlyMap<DayKey, DayStat>, today: DayKey
 }
 
 const RED = [0xe5, 0x48, 0x4d];
+const AMBER = [0xf5, 0xa5, 0x24];
 const GREEN = [0x2e, 0x9e, 0x4f];
 
-/** Kırmızıdan (0) yeşile (1) geçen nokta rengi. */
+const mix = (a: number[], b: number[], t: number) =>
+  a.map((c, i) => Math.round(c + (b[i] - c) * t));
+
+/**
+ * Kırmızıdan (0) kehribar sarısından (0.5) geçerek yeşile (1) giden nokta rengi.
+ * Doğrudan kırmızı→yeşil karışımı ortada çamurlu kahverengi veriyordu.
+ */
 export function ratioColor(ratio: number): string {
   const r = Math.min(Math.max(ratio, 0), 1);
-  const mix = RED.map((c, i) => Math.round(c + (GREEN[i] - c) * r));
-  return `#${mix.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+  const rgb = r < 0.5 ? mix(RED, AMBER, r * 2) : mix(AMBER, GREEN, (r - 0.5) * 2);
+  return `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
 /**

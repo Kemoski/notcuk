@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { colors } from '@/core/theme/colors';
@@ -19,6 +19,7 @@ const DAYS_AFTER = 60;
 const CHIP_WIDTH = 50;
 const CHIP_GAP = 10;
 const ITEM_SIZE = CHIP_WIDTH + CHIP_GAP;
+const SIDE_PADDING = 20;
 
 interface DateStripProps {
   today: DayKey;
@@ -41,9 +42,16 @@ export function DateStrip({ today, selected, onSelect }: DateStripProps) {
     days.length - 1,
   );
 
+  // Seçili günü ortala. Genişlik ölçülmeden ortalama hesaplanamaz (ilk açılışta
+  // bugün sola yaslanıp kesiliyordu); ilk konumlandırma animasyonsuz yapılır.
+  const [width, setWidth] = useState(0);
+  const positioned = useRef(false);
   useEffect(() => {
-    listRef.current?.scrollToIndex({ index: selectedIndex, viewPosition: 0.5, animated: true });
-  }, [selectedIndex]);
+    if (width === 0) return;
+    const offset = SIDE_PADDING + selectedIndex * ITEM_SIZE - (width - CHIP_WIDTH) / 2;
+    listRef.current?.scrollToOffset({ offset: Math.max(offset, 0), animated: positioned.current });
+    positioned.current = true;
+  }, [selectedIndex, width]);
 
   return (
     <FlatList
@@ -54,8 +62,12 @@ export function DateStrip({ today, selected, onSelect }: DateStripProps) {
       showsHorizontalScrollIndicator={false}
       style={styles.strip}
       contentContainerStyle={styles.content}
-      getItemLayout={(_, index) => ({ length: ITEM_SIZE, offset: ITEM_SIZE * index, index })}
-      initialScrollIndex={Math.max(selectedIndex - 2, 0)}
+      getItemLayout={(_, index) => ({
+        length: ITEM_SIZE,
+        offset: SIDE_PADDING + ITEM_SIZE * index,
+        index,
+      })}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       accessibilityLabel={tr.today.dateStrip}
       renderItem={({ item }) => {
         const isSelected = item === selected;
@@ -91,7 +103,7 @@ export function DateStrip({ today, selected, onSelect }: DateStripProps) {
 const useStyles = makeStyles((t) => ({
   // Yatay liste varsayılan olarak boş dikey alanı kaplar; görev listesini aşağı itmesin.
   strip: { flexGrow: 0, flexShrink: 0 },
-  content: { paddingHorizontal: 20, paddingVertical: 10, gap: CHIP_GAP },
+  content: { paddingHorizontal: SIDE_PADDING, paddingVertical: 10, gap: CHIP_GAP },
   chip: {
     width: CHIP_WIDTH,
     height: 70,

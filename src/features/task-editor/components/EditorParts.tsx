@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PaperBackground } from '@/core/components/PaperBackground';
 import { makeStyles } from '@/core/theme/theme';
@@ -8,10 +9,15 @@ import { fonts } from '@/core/theme/typography';
 /** Düzenleyicinin kâğıt zeminli, kaydırılabilir gövdesi. */
 export function Sheet({ children }: { children: ReactNode }) {
   const styles = useStyles();
+  // Alt düğmeler Android'in gezinme çubuğunun altına girmesin.
+  const { bottom } = useSafeAreaInsets();
   return (
     <View style={styles.sheet}>
       <PaperBackground />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: 40 + bottom }]}
+        keyboardShouldPersistTaps="handled"
+      >
         {children}
       </ScrollView>
     </View>
